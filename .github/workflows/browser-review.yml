@@ -46,7 +46,8 @@ jobs:
               try {
                 await page.goto(test.url,{waitUntil:'domcontentloaded',timeout:45000});
                 await page.waitForTimeout(12000);
-                const frame = test.mobile ? page.frameLocator('iframe') : page;
+                const frame = page;
+                if (test.mobile) await page.locator('#scene canvas').waitFor({timeout:30000});
                 const state = await frame.locator('#status').count();
                 const visibleNotice = state ? await frame.locator('#status-notice').textContent().catch(()=> '') : '';
                 const canvas = await frame.locator('canvas').count();
