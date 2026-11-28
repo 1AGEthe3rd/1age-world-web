@@ -1,4 +1,4 @@
-name: Audit published 1AGE 3D domains
+name: Audit published 1AGE application domains
 
 on:
   push:
@@ -15,84 +15,84 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - name: Check World bundle and app domain entrances
+      - name: Check World bundle and standalone app entrances
         shell: bash
         run: |
           python3 - <<'PY'
-          import urllib.request, urllib.error, concurrent.futures, ssl, socket
-          sites = {
-              "1age.blog": "blog",
-              "1age.page": "page",
-              "1age.space": "space",
-              "1age.games": "games",
-              "1age.exchange": "exchange",
-              "1age.quest": "quest",
-              "1age.cash": "cash",
-              "1age.store": "store",
-              "1age.shop": "shop",
-              "1age.plus": "plus",
-              "1age.design": "design",
-              "1age.app": "app",
+          from concurrent.futures import ThreadPoolExecutor
+          import json
+          import re
+          from urllib.parse import urljoin
+          from urllib.request import Request, urlopen
+
+          apps = {
+              "blog": ("spatial", "blog-center.mjs"),
+              "page": ("spatial", "page.mjs"),
+              "space": ("spatial", "discovery.mjs"),
+              "games": ("spatial", "games-center.mjs"),
+              "exchange": ("spatial", "exchange-center.mjs"),
+              "quest": ("spatial", "quest-center.mjs"),
+              "cash": ("spatial", "cash-center.mjs"),
+              "store": ("spatial", "store-center.mjs"),
+              "shop": ("spatial", "shop-center.mjs"),
+              "plus": ("spatial", "plus-center.mjs"),
+              "design": ("spatial", "design-center.mjs"),
+              "app": ("distribution", "distribution.mjs"),
           }
-          errors = []
-          def fetch(url):
-              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'1AGE-Launch-Audit/1.0'}),timeout=16) as response:
-                  return response.status, response.read(160000).decode('utf-8','replace'), response.headers
-          try:
-              status,body,headers=fetch("https://1age.world/")
-              if status != 200 or "index.js" not in body: errors.append("1age.world: main Godot loader unavailable")
-              xframe=headers.get('X-Frame-Options','').lower()
-              csp=headers.get('Content-Security-Policy','').lower()
-              if xframe in ('deny','sameorigin'): errors.append("1age.world: iframe blocked by X-Frame-Options "+xframe)
-              if "frame-ancestors 'none'" in csp or "frame-ancestors 'self'" in csp: errors.append("1age.world: iframe blocked by CSP")
-              for ext in ('index.pck','index.wasm'):
-                  with urllib.request.urlopen(urllib.request.Request("https://1age.world/"+ext,method='HEAD'),timeout=18) as r:
-                      if r.status != 200: errors.append("World asset "+ext+" not accessible")
-                      if ext == "index.pck" and r.headers.get("Content-Length") != "636072":
-                          errors.append("World index.pck is not the published Build 045 version (expected 636072 bytes)")
-                      print("WORLD ASSET:", ext, "bytes", r.headers.get("Content-Length"))
-              print("WORLD: main loader and both game assets are accessible")
-          except Exception as e:
-              errors.append("1age.world: "+str(e))
-          try:
-              status, home, _ = fetch("https://1age.com/")
-              required = ["page","space","games","exchange","quest","cash"]
-              for app in required:
-                  if 'href="https://1age.'+app+'/"' not in home:
-                      errors.append("1age.com: planet "+app+" not linked directly to its domain")
-              if '<div class="world-controls">' in home:
-                  errors.append("1age.com: legacy L/R text controls still present")
-              print("1AGE HOME: independent planet routes checked")
-          except Exception as e:
-              errors.append("1age.com: "+str(e))
-          def check(site):
-              host,app=site
-              try:
-                  status,body,_=fetch("https://"+host+"/")
-                  if status!=200 or "https://1age.world/?platform="+app not in body or "<iframe" not in body:
-                      return host+": missing domain-specific World entrance"
-                  with urllib.request.urlopen(urllib.request.Request("https://"+host+"/application.html", method='HEAD'),timeout=18) as r:
-                      if r.status != 200: return host+": preserved app missing"
-                  return host+": PASS"
-              except Exception as e:
-                  if "CERTIFICATE_VERIFY_FAILED" in str(e):
-                      try:
-                          addresses = ",".join(sorted({x[4][0] for x in socket.getaddrinfo(host,443,type=socket.SOCK_STREAM)}))
-                          print(host, "resolves to", addresses)
-                          request = urllib.request.Request("https://"+host+"/",headers={'User-Agent':'1AGE-Launch-Audit/1.0'})
-                          with urllib.request.urlopen(request,timeout=16,context=ssl._create_unverified_context()) as r:
-                              body = r.read(160000).decode('utf-8','replace')
-                              if "https://1age.world/?platform="+app in body:
-                                  return host+": 3D entrance exists but HTTPS certificate is invalid"
-                      except Exception as detail:
-                          return host+": HTTPS invalid, diagnostic request failed: "+str(detail)
-                  return host+": "+str(e)
-          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-              for outcome in pool.map(check, sites.items()):
-                  print(outcome)
-                  if not outcome.endswith(": PASS"): errors.append(outcome)
-          if errors:
-              print("AUDIT FAILURE:", *errors, sep="\n - ")
-              raise SystemExit(1)
-          print("LIVE DOMAINS: All 12 3D entrances and preserved applications accessible.")
+
+          def fetch(url, method="GET"):
+              request = Request(url, headers={"User-Agent": "1AGE-Launch-Audit/1.0"}, method=method)
+              with urlopen(request, timeout=18) as response:
+                  return response.read(160000).decode("utf-8", "replace"), response.headers
+
+          def require(condition, message):
+              if not condition:
+                  raise ValueError(message)
+
+          def check_app(app, folder, module):
+              home = f"https://1age.{app}/"
+              entrance, _ = fetch(home)
+              require(f'<base href="./{folder}/">' in entrance, "unexpected root environment")
+              require(f"./{module}" in entrance, "missing entry module")
+              _, headers = fetch(urljoin(home, f"{folder}/{module}"), "HEAD")
+              require("javascript" in headers.get("Content-Type", ""), "entry module has incorrect MIME type")
+
+          def check_world():
+              home = "https://1age.world/"
+              entrance, _ = fetch(home)
+              require('src="index.js"' in entrance, "Godot loader missing")
+              config = json.loads(re.search(r"const GODOT_CONFIG = ({[^\n]+});", entrance).group(1))
+              sizes = config["fileSizes"]
+              _, headers = fetch(urljoin(home, "index.pck"), "HEAD")
+              require(int(headers["Content-Length"]) == sizes["index.pck"], "pack size disagrees with loader")
+              if "world-engine-loader.js" in entrance:
+                  manifest, _ = fetch(urljoin(home, "engine-manifest.json"))
+                  engine = json.loads(manifest)
+                  require(engine["rawBytes"] == sizes["index.wasm"], "engine size disagrees with loader")
+                  fetch(urljoin(home, engine["file"]), "HEAD")
+              else:
+                  _, headers = fetch(urljoin(home, "index.wasm"), "HEAD")
+                  require(int(headers["Content-Length"]) == sizes["index.wasm"], "engine size disagrees with loader")
+              globe, _ = fetch(urljoin(home, "destinations/records.mjs"))
+              for city in ("hq1", "hq2"):
+                  require(f"id:'{city}'" in globe, f"World destination missing: {city}")
+
+          def check_homepage():
+              home, _ = fetch("https://1age.com/")
+              for app in ("page", "space", "games", "exchange", "quest", "cash"):
+                  require(f'href="https://1age.{app}/"' in home, f"{app} domain link missing")
+
+          checks = {"1age.world": (check_world,), "1age.com": (check_homepage,)}
+          checks.update({f"1age.{app}": (check_app, app, *entry) for app, entry in apps.items()})
+          failures = []
+          with ThreadPoolExecutor(max_workers=8) as pool:
+              pending = {name: pool.submit(check[0], *check[1:]) for name, check in checks.items()}
+              for name, result in pending.items():
+                  try:
+                      result.result()
+                      print(f"{name}: PASS")
+                  except Exception as error:
+                      failures.append(f"{name}: {error}")
+          if failures:
+              raise SystemExit("\n".join(failures))
           PY
