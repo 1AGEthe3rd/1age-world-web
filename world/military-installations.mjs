@@ -6,7 +6,7 @@ export const MILITARY_SERVICES=Object.freeze([
   'joint','defense-agency','national-guard','reserve','other'
 ]);
 export const INSTALLATION_TYPES=Object.freeze([
-  'base','camp','post','station','air-station','naval-station','shipyard',
+  'installation','base','camp','post','station','air-station','naval-station','shipyard',
   'arsenal','depot','training-area','range','headquarters','other'
 ]);
 export const MILITARY_DIRECTORY_POLICY=Object.freeze({
