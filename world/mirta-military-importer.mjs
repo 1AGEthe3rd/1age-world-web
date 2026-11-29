@@ -1,10 +1,12 @@
 // Supplemental importer for the official DoD MIRTA public point layer.
-// This is an older 2015 BSR-derived source; it supplements, never replaces, NTAD.
+// Supplemental public DoD point source; it supplements, never replaces, NTAD.
+// Point-layer metadata cites the 2015 BSR, while the parent service description cites 2009;
+// preserve this source-vintage conflict rather than asserting a single reconciled vintage.
 // Query only explicitly public (ISCUI=no) point records and a minimal field allowlist.
 export const MIRTA_MILITARY_SOURCE=Object.freeze({
  name:'DoD Military Installations, Ranges, and Training Areas (MIRTA) · DoD Sites - Point',
  layerUrl:'https://services7.arcgis.com/n1YM8pTrFmm7L4hs/arcgis/rest/services/mirta/FeatureServer/0',
- sourcePeriod:'2015 Base Structure Report',
+ sourcePeriod:'Conflicting source metadata: point layer cites 2015 BSR; parent service description cites 2009 BSR',
  layerLastEdited:'2025-09-03',
  portalItemUpdated:'2026-05-21',
  attribution:'U.S. Department of Defense components; compiled by the Defense Installation Spatial Data Infrastructure program',
