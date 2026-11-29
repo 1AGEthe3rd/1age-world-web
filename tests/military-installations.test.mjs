@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MILITARY_SERVICES,INSTALLATION_TYPES,MILITARY_DIRECTORY_POLICY,normalizeMilitaryInstallation,normalizeMilitaryInstallations,filterMilitaryInstallations} from '../world/military-installations.mjs';
 const source={publiclyReleased:true,name:'USDOT NTAD / DoD DISDI',url:'https://data.transportation.gov/',date:'FY2024 / published 2025-11-11'};
-const record=(overrides={})=>({id:'us:army:example',name:'Example Army Installation',country:'United States',service:'army',type:'base',point:[-77.1,38.8],source,...overrides});
+const record=(overrides={})=>({id:'us:army:example',name:'Example Army Installation',country:'United States',service:'army',type:'base',component:'Army Active',jointBase:true,point:[-77.1,38.8],source,...overrides});
 test('service taxonomy covers US branches and other national service categories',()=>{
  for(const branch of ['army','navy','marine-corps','air-force','space-force','coast-guard','joint','other'])assert.ok(MILITARY_SERVICES.includes(branch));
  assert.ok(INSTALLATION_TYPES.includes('shipyard'));
@@ -10,7 +10,7 @@ test('service taxonomy covers US branches and other national service categories'
 test('normalizes a publicly sourced point installation',()=>{
  const item=normalizeMilitaryInstallation(record());
  assert.equal(item.name,'Example Army Installation');assert.deepEqual(item.point,[-77.1,38.8]);
- assert.equal(item.representation,'public-point-only');
+ assert.equal(item.representation,'public-point-only');assert.equal(item.component,'Army Active');assert.equal(item.jointBase,true);
 });
 test('rejects unknown branches, types, invalid coordinates and missing source provenance',()=>{
  assert.equal(normalizeMilitaryInstallation(record({service:'classified-unit'})),null);
