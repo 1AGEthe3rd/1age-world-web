@@ -35,7 +35,7 @@ export function normalizeMilitaryInstallation(record){
   if(!country||!name)return null;
   return Object.freeze({
     id:clean(record.id,120)||[country,service,name].join(':').toLowerCase().replace(/[^a-z0-9:-]+/g,'-'),
-    name,country,service,type,
+    name,country,service,type,component:clean(record.component,100),jointBase:record.jointBase===true,
     point:Object.freeze([point[0],point[1]]),
     source:Object.freeze({name:clean(source.name,120),url:clean(source.url,500),date:clean(source.date,40)}),
     representation:'public-point-only'
