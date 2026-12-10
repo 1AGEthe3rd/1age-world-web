@@ -1,0 +1,27 @@
+name: Public Military Data Review Snapshot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch bounded public point records
+        run: node scripts/import-public-military-review.mjs
+      - name: Upload review-only snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-military-review-snapshot
+          path: artifacts/public-military-review/
+          if-no-files-found: error
+          retention-days: 7
