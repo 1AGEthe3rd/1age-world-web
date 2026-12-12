@@ -1,14 +1,14 @@
 {
-  "build_id": "6830cb79f84f7aed",
-  "source_commit": "53c13a663fea31615903d96fe3f8b1b0b62f7762",
+  "build_id": "467ada3ad649d9a1",
+  "source_commit": "37ed4b9e4cfca33d21dafc381d2cd424f104a52d",
   "assets": {
     "index.js": {
       "bytes": 279815,
       "sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"
     },
     "index.pck": {
-      "bytes": 13342692,
-      "sha256": "12e1bb9c8eda27239174df6f710a8428ab38dca109ef36efdbabd43aad1df8b5"
+      "bytes": 13361544,
+      "sha256": "8663e8ca0a04567dcc9388f732b5ef16a551a8c2f88f351de025a47f9eadb700"
     },
     "index.wasm": {
       "bytes": 39514754,
