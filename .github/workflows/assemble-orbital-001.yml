@@ -1,0 +1,20 @@
+name: Assemble verified orbital web pack
+on:
+  push:
+    branches: [release/assemble-orbital-001]
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore export and verify its checksum
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git apply --binary release-master-001.patch
+          echo '8663e8ca0a04567dcc9388f732b5ef16a551a8c2f88f351de025a47f9eadb700  index.pck' | sha256sum -c -
+          python -c 'import base64,json;print(json.dumps({"encoding":"base64","content":base64.b64encode(open("index.pck","rb").read()).decode()}))' | gh api -X POST "repos/$GITHUB_REPOSITORY/git/blobs" --input - --jq .sha | grep -Fx 3da55cd78e4b271dc6c2f42a585923b2a9dfeaad
