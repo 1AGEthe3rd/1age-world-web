@@ -103,6 +103,11 @@ body {
 #intro-messages { text-align: left; margin: 18px auto; color: #e7e7e7; line-height: 1.5; overflow-wrap: anywhere; }
 #intro-messages p { margin: 8px 0; }
 #intro-ack { background: #1bfd9c; color: #03110a; font: 600 15px system-ui; border: 0; border-radius: 5px; padding: 12px 22px; cursor: pointer; }
+@media (max-height: 480px) {
+  #world-intro img { width: 68px; }
+  #world-intro h1, #intro-phase { margin: 5px 0; }
+}
+#status:has(#intro-messages:not([hidden])) { justify-content: safe center; }
 #intro-ack:focus-visible { outline: 2px solid white; outline-offset: 4px; }
 #status-progress { position: static; max-width: 300px; width: 85%; height: 8px; margin: 12px auto; accent-color: #1bfd9c; }
 #status-notice { margin: 12px 0; max-width: 36rem; overflow-wrap: anywhere; }
@@ -111,7 +116,7 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
-		<meta name="1age-build" content="4d13c1103754736b">
+	<meta name="1age-build" content="c7a3a4bce4eb82b9">
 </head>
 	<body>
 		<canvas id="canvas">
@@ -124,7 +129,7 @@ body {
 
 		<div id="status">
 			<div id="world-intro">
-                <img src="favicon-brand.svg" alt="" width="132" height="132">
+                <img src="https://1age.world/favicon-brand.svg" alt="" width="132" height="132">
                 <h1>1AGE WORLD</h1>
                 <p id="intro-phase" role="status">Preparing World…</p>
                 <div id="intro-messages" hidden></div>
@@ -166,7 +171,7 @@ body {
         </script>
         <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index-4d13c1103754736b.pck","experimentalVK":false,"fileSizes":{"index-4d13c1103754736b.pck":13414604,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-c7a3a4bce4eb82b9.pck":13418256},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-c7a3a4bce4eb82b9.pck"};
 const GODOT_THREADS_ENABLED = false;
 if (typeof Engine !== 'function') {
     document.getElementById('intro-phase').textContent = 'World could not load.';
@@ -229,44 +234,19 @@ const engine = new Engine(GODOT_CONFIG);
 	});
 
 	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
+		displayFailureNotice('Missing browser features: ' + missing.join(', '));
+
 	} else {
 		window.oneageIntroReady().then(() => {
         setStatusMode('progress');
         return engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
-					statusProgress.value = current;
 					statusProgress.max = total;
+					statusProgress.value = current;
+					const percent = Math.min(100, Math.floor(100 * current / total));
+					document.getElementById('intro-phase').textContent = percent === 100
+						? 'Starting World…' : 'Loading World… ' + percent + '%';
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');
@@ -282,4 +262,5 @@ const engine = new Engine(GODOT_CONFIG);
 		</script>
 	</body>
 </html>
+
 
