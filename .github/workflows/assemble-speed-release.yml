@@ -1,0 +1,49 @@
+name: Assemble verified speed-only release
+on:
+  push:
+    branches: [release/verified-ship-speed-20261215]
+    paths: ['.github/workflows/assemble-speed-release.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply binary delta and verify complete exported game
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64,hashlib,json
+          pack=Path('index.pck')
+          old=pack.read_bytes()
+          assert hashlib.sha256(old).hexdigest()=='8d4c4a13ee3ac3a59e79b77677d2cec178ae157cde323877cd555fbbe84fe75d'
+          encoded=bytearray(base64.b64encode(old))
+          patches=[[16940544,"r0HIo9dD9B3mAOQq4DPohikykYwNzFbxdyxQsSlwuI3KoCVSyhR6AeQAZgGv9qMosYcMFH4ERjsTqlATYQItTfhiCBEfR3zkaDNSxEaQHXOKJFlCRIcNJkF2SLKzZUaDTneOTRyRSMPl5EOZIkKS/Bjiw0iRI9UsCpAcbDh2OoywLTFCZEcPSQ8ePozwkOxoC2KjTQkRISCG8PBxpC1ET9g2hEgPFSJICNuGpFAxLNHCrNNZ3BmRizBKCLYzL8LpfLgh5PMfxMze0BEDE2a6jdtRsqKK0/MHq6fH1FHS7SGUB+tPnkCKzJ8CIsRIEE8PIzxxeaasndydQlqUCNn5r048WIgSHafQWcQ7HjsJshMXhwcRVqVfB+mvh+gYsuJk/KkW3XtPOn+WpEhY995Mozj1trR+K0mg7r2ctHaP7r2f/t6hf+req2kT795r3nsJURHU6K9idO+ldOjei6cOojg9ef7dvXfSvbfUvZfUvVfSJUy/vfeOuveGuvd6uvc6EvXn7r1xdu69he69d+69hu69ne69gO69ge69kX7eW0t/jZ/BDyNv3X62t23W7LfxtoCl8bZnp/4Yb2F83fS/+Fr+a1/7/C6+5qktvsL5WXxt86/4yuZX8TXFVzP1y3/iq5Y/7Sva1ye/ia/DrzXqi5/EVxb/iK8ffhFfxf4QX73+s69clVfNvga/0h/4NBSt9Hd4yuEpon/D07KnGp6uoWN+DE8vPJXykz218PTIX+GpEQrkn/CUxy/h6dof4Wna"],[17877760,"X2NvbnRyb2xsZXIuZ2RjAODdwQAAAAAATg4AAAAAAAD3umwuxJKvTCtbMWbHzXr1AAAAACgAAAB3b3JsZF9idWlsZDAwODIvb3V0ZXJfcGxhdGZvcm1zLmdkLnJlbWFwIBHMAAAAAAA6AAAAAAAAAPcwx125htem1btqqjqDe3YAAAAAJAAAAHdvcmxkX2J1aWxkMDA4Mi9vdXRlcl9wbGF0Zm9ybXMuZ2RjADDswQAAAAAAyyAAAAAAAABf1jwN"]]
+          for offset, replacement in patches:
+              encoded[offset:offset+len(replacement)]=replacement.encode()
+          new=base64.b64decode(encoded,validate=True)
+          assert len(new)==13413432
+          assert hashlib.sha256(new).hexdigest()=='a9e0c1e8df1aec24987f120d9de8c6261c5817e90c1a8646c9edd6f3f75808aa'
+          pack.write_bytes(new)
+          manifest=json.loads('{"build_id":"d865104aa9af0458","source_commit":"52fb50a17f2b1ef822806d3215064481302e7f6a","assets":{"index.js":{"bytes":279815,"sha256":"33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"},"index.pck":{"bytes":13413432,"sha256":"a9e0c1e8df1aec24987f120d9de8c6261c5817e90c1a8646c9edd6f3f75808aa"},"index.wasm":{"bytes":39514754,"sha256":"fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"}}}')
+          for name, spec in manifest['assets'].items():
+              data=Path(name).read_bytes()
+              assert len(data)==spec['bytes'] and hashlib.sha256(data).hexdigest()==spec['sha256'], name
+          Path('build.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          html=Path('index.html')
+          old_html=html.read_text()
+          assert old_html.count('name="1age-build" content="98e276158b0f1b55"')==1
+          html.write_text(old_html.replace('name="1age-build" content="98e276158b0f1b55"','name="1age-build" content="d865104aa9af0458"'))
+          print('PASS complete export SHA-256, unchanged engine and loader, matching manifest')
+          PY
+          test "$(git hash-object index.pck)" = 4f09bc979482078bf6051ed6efe23755a2b948a8
+          git diff --stat
+          git add index.pck build.json index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Assemble verified speed-only published World assets"
+          git push origin HEAD:refs/heads/release/verified-ship-speed-20261215
