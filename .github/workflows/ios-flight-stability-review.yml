@@ -1,0 +1,60 @@
+name: Check iOS flight stability candidate
+on:
+  push:
+    branches: [fix/ios-flight-render-pressure-20261215]
+permissions:
+  contents: read
+jobs:
+  flight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify candidate during sustained touch flight
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock playwright@1.56.1
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/flight-http.log 2>&1 &
+          mkdir -p review
+          node <<'NODE'
+          const {chromium,devices}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            try{
+              const context=await browser.newContext({...devices['iPhone 15 Pro landscape'],deviceScaleFactor:3});
+              const p=await context.newPage();const errors=[];let loads=0;
+              p.on('pageerror',e=>errors.push(e.message));
+              p.on('framenavigated',f=>{if(f===p.mainFrame())loads++});
+              await p.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+              await p.locator('#status').waitFor({state:'detached',timeout:120000});
+              await p.locator('canvas').waitFor({state:'visible'});
+              const info=await p.evaluate(()=>({dpr:devicePixelRatio,w:innerWidth,h:innerHeight,cw:document.querySelector('canvas').width,ch:document.querySelector('canvas').height}));
+              if(info.dpr!==2||info.cw>info.w*2+2||info.ch>info.h*2+2)throw Error(JSON.stringify(info));
+              const cdp=await context.newCDPSession(p);
+              const touch=async(type,touchPoints=[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+              const short=Math.min(info.cw,info.ch);
+              const radius=Math.min(Math.max(short*.145,36),112,info.cw*.155);
+              const edge=Math.min(16,Math.max(8,short*.025));
+              const bottom=Math.min(26,Math.max(14,short*.045));
+              const x=(radius+edge)/2,y=(info.ch-radius-bottom)/2,rx=(info.cw-radius-edge)/2;
+              await p.screenshot({path:'review/start.png'});
+              for(let i=0;i<8;i++){
+                await touch('touchStart',[{x,y,id:1},{x:rx,y,id:2}]);
+                await touch('touchMove',[{x,y:y-radius*.45,id:1},{x:rx+(i%2?1:-1)*radius*.30,y,id:2}]);
+                await p.waitForTimeout(7500);
+                await touch('touchEnd');
+                if(loads!==1||errors.length||await p.locator('#status').count())throw Error('Reload or error during flight: '+JSON.stringify({loads,errors}));
+              }
+              await p.screenshot({path:'review/after-flight.png'});
+              console.log('PASS iPhone-profile Chromium startup and sustained touch input',info);
+              await context.close();
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flight-stability-review
+          path: review/
+          if-no-files-found: warn
