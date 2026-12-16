@@ -110,6 +110,24 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
+		<script>
+/* Limit only iOS/iPadOS game framebuffer density to reduce GPU memory pressure.
+   Godot uses this ratio for both canvas sizing and input mapping. Desktop stays unchanged. */
+(function () {
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (!ios) return;
+    const nativeRatio = window.devicePixelRatio || 1;
+    if (nativeRatio > 2) {
+        try {
+            Object.defineProperty(window, "devicePixelRatio", {
+                configurable: true,
+                get: function () { return Math.min(nativeRatio, 2); }
+            });
+        } catch (error) { console.warn("Unable to apply iOS framebuffer density limit", error); }
+    }
+}());
+		</script>
 		<script src="index.js"></script>
 		<script>
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index-d865104aa9af0458.pck","experimentalVK":false,"fileSizes":{"index-d865104aa9af0458.pck":13413432,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
