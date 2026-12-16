@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Explore 1AGE</title>
+		<title>1AGE World</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -89,6 +89,24 @@ body {
 	text-align: center;
 	z-index: 1;
 }
+
+/* Shared World intro: a loading surface, not a separate homepage. */
+#status {
+  position: fixed; inset: 0; z-index: 10; visibility: visible;
+  background: #000; padding: 24px; box-sizing: border-box;
+  overflow-y: auto; touch-action: pan-y; font-family: system-ui, sans-serif;
+}
+#world-intro { text-align: center; max-width: 36rem; width: 100%; }
+#world-intro img { width: min(30vw, 132px); height: auto; }
+#world-intro h1 { font-size: clamp(22px, 5vw, 36px); letter-spacing: .12em; font-weight: 600; margin: 12px 0; }
+#intro-phase { color: #b9b9b9; margin: 12px 0; }
+#intro-messages { text-align: left; margin: 18px auto; color: #e7e7e7; line-height: 1.5; overflow-wrap: anywhere; }
+#intro-messages p { margin: 8px 0; }
+#intro-ack { background: #1bfd9c; color: #03110a; font: 600 15px system-ui; border: 0; border-radius: 5px; padding: 12px 22px; cursor: pointer; }
+#intro-ack:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+#status-progress { position: static; max-width: 300px; width: 85%; height: 8px; margin: 12px auto; accent-color: #1bfd9c; }
+#status-notice { margin: 12px 0; max-width: 36rem; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -105,15 +123,57 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+			<div id="world-intro">
+                <img src="favicon-brand.svg" alt="" width="132" height="132">
+                <h1>1AGE WORLD</h1>
+                <p id="intro-phase" role="status">Preparing World…</p>
+                <div id="intro-messages" hidden></div>
+                <button id="intro-ack" type="button" hidden>Continue</button>
+            </div>
+            <progress id="status-progress" aria-label="World download progress"></progress>
+            <div id="status-notice" role="alert"></div>
 		</div>
 
-		<script src="index.js"></script>
+		<!-- Site-owned announcements. Add text only; never request credentials here.
+             A notice with "acknowledge": true must be acknowledged before engine launch. -->
+        <script type="application/json" id="intro-config">{"notices":[]}</script>
+        <script>
+        (function () {
+            const list = document.getElementById('intro-messages');
+            const ack = document.getElementById('intro-ack');
+            const phase = document.getElementById('intro-phase');
+            let notices = [];
+            try {
+                const config = JSON.parse(document.getElementById('intro-config').textContent);
+                if (Array.isArray(config.notices)) notices = config.notices.filter(n => n && typeof n.text === 'string' && n.text.trim());
+            } catch (err) { console.error('Invalid intro notice configuration', err); }
+            for (const notice of notices) {
+                const p = document.createElement('p');
+                p.textContent = notice.text;
+                list.appendChild(p);
+            }
+            list.hidden = notices.length === 0;
+            window.oneageIntroReady = function () {
+                if (!notices.some(n => n.acknowledge === true)) return Promise.resolve();
+                phase.textContent = 'Please read the notice before entering.';
+                ack.hidden = false;
+                return new Promise(resolve => ack.addEventListener('click', () => {
+                    ack.hidden = true;
+                    resolve();
+                }, { once: true }));
+            };
+        }());
+        </script>
+        <script src="index.js"></script>
 		<script>
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index-4d13c1103754736b.pck","experimentalVK":false,"fileSizes":{"index-4d13c1103754736b.pck":13414604,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
+if (typeof Engine !== 'function') {
+    document.getElementById('intro-phase').textContent = 'World could not load.';
+    const notice = document.getElementById('status-notice');
+    notice.textContent = 'The engine download failed. Check your connection and reload this page.';
+    notice.style.display = 'block';
+} else {
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
@@ -134,6 +194,7 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
+        document.getElementById('intro-phase').textContent = mode === 'notice' ? 'World could not load.' : 'Loading World…';
 		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
@@ -199,8 +260,9 @@ const engine = new Engine(GODOT_CONFIG);
 			displayFailureNotice(missingMsg + missing.join('\n'));
 		}
 	} else {
-		setStatusMode('progress');
-		engine.startGame({
+		window.oneageIntroReady().then(() => {
+        setStatusMode('progress');
+        return engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
@@ -210,11 +272,13 @@ const engine = new Engine(GODOT_CONFIG);
 					statusProgress.removeAttribute('max');
 				}
 			},
-		}).then(() => {
+		});
+        }).then(() => {
 			setStatusMode('hidden');
 		}, displayFailureNotice);
 	}
 }());
+}
 		</script>
 	</body>
 </html>
