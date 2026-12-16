@@ -1,0 +1,132 @@
+name: Browser-gated ship speed release
+on:
+  push:
+    branches: [release/verify-ship-speed-browser-20261215]
+permissions:
+  contents: write
+concurrency:
+  group: world-speed-browser-release
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Prepare exact candidate and cache-safe loader
+        shell: bash
+        run: |
+          set -euo pipefail
+          git worktree add --detach /tmp/world-candidate 084014a74652228e12f89631c2a5698e6070d419
+          git worktree add --detach /tmp/world-baseline 4153dc0e4d0ce62870d064cf87c614d490885432
+          cd /tmp/world-candidate
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('index.html')
+          m=json.loads(pathlib.Path('build.json').read_text())
+          for name,meta in m['assets'].items():
+              data=pathlib.Path(name).read_bytes()
+              assert len(data)==meta['bytes'] and hashlib.sha256(data).hexdigest()==meta['sha256'],name
+          assert m['source_commit']=='52fb50a17f2b1ef822806d3215064481302e7f6a'
+          # Give only the updated resource a cache-independent URL.
+          pack='index-'+m['build_id']+'.pck'
+          pathlib.Path(pack).write_bytes(pathlib.Path('index.pck').read_bytes())
+          s=p.read_text()
+          assert s.count('"executable":"index"')==1 and s.count('"index.pck":')==1
+          s=s.replace('"executable":"index"','"executable":"index","mainPack":"'+pack+'"').replace('"index.pck":','"'+pack+'":')
+          p.write_text(s)
+          PY
+          cd "$GITHUB_WORKSPACE"
+          npm install --no-save --no-package-lock playwright@1.56.1
+          mkdir -p review
+          python3 -m http.server 8765 --directory /tmp/world-candidate >/tmp/candidate-http.log 2>&1 &
+          python3 -m http.server 8766 --directory /tmp/world-baseline >/tmp/baseline-http.log 2>&1 &
+      - name: Require actual browser startup before publishing
+        shell: bash
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            try {
+              for(const [name,port,id] of [['baseline',8766,'98e276158b0f1b55'],['candidate',8765,'d865104aa9af0458']]){
+                for(const mobile of [false,true]){
+                  const context=await browser.newContext({viewport:mobile?{width:844,height:390}:{width:1280,height:720},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+                  const page=await context.newPage();
+                  const errors=[];
+                  page.on('pageerror',e=>errors.push(e.message));
+                  page.on('console',m=>{if(m.type()==='error')console.log(name,m.text())});
+                  await page.goto('http://127.0.0.1:'+port+'/',{waitUntil:'domcontentloaded',timeout:45000});
+                  await page.locator('meta[name="1age-build"][content="'+id+'"]').waitFor({state:'attached'});
+                  try {
+                    await page.locator('#status').waitFor({state:'detached',timeout:120000});
+                    await page.locator('canvas').waitFor({state:'visible'});
+                    await page.waitForTimeout(3000);
+                    if(errors.length)throw Error(errors.join('; '));
+                    console.log('PASS actual browser startup',name,mobile?'touch':'desktop');
+                  }finally{
+                    await page.screenshot({path:'review/'+name+'-'+(mobile?'touch':'desktop')+'.png',timeout:15000}).catch(()=>{});
+                    await context.close();
+                  }
+                }
+              }
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Publish only reviewed speed export if production is still unchanged
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = 4153dc0e4d0ce62870d064cf87c614d490885432
+          git worktree add -b publish-verified-speed /tmp/world-publish origin/main
+          cp /tmp/world-candidate/{index.html,index.pck,build.json,index-d865104aa9af0458.pck} /tmp/world-publish/
+          cd /tmp/world-publish
+          git add index.html index.pck build.json index-d865104aa9af0458.pck
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish browser-verified spaceship speed update with versioned pack URL"
+          git push origin HEAD:main
+      - name: Confirm public build and rollback if it cannot start
+        shell: bash
+        run: |
+          set -euo pipefail
+          published=$(git -C /tmp/world-publish rev-parse HEAD)
+          if ! node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{
+            let ready=false;
+            for(let n=0;n<30;n++){
+              try{const r=await fetch('https://1age.world/build.json?check='+Date.now(),{cache:'no-store'});const m=await r.json();if(m.build_id==='d865104aa9af0458'){ready=true;break}}catch(e){}
+              await new Promise(r=>setTimeout(r,10000));
+            }
+            if(!ready)throw Error('New production manifest not served');
+            const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            try{
+              const p=await b.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
+              await p.goto('https://1age.world/?v=d865104aa9af0458',{waitUntil:'domcontentloaded',timeout:45000});
+              await p.locator('meta[name="1age-build"][content="d865104aa9af0458"]').waitFor({state:'attached'});
+              await p.locator('#status').waitFor({state:'detached',timeout:120000});
+              await p.locator('canvas').waitFor({state:'visible'});
+              await p.screenshot({path:'review/live-touch.png'});
+              console.log('PASS live browser startup');
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+          then
+            cd /tmp/world-publish
+            git fetch origin main
+            if test "$(git rev-parse origin/main)" = "$published"; then
+              git revert --no-edit "$published"
+              git push origin HEAD:main
+            fi
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ship-speed-browser-evidence
+          path: review/
+          if-no-files-found: warn
