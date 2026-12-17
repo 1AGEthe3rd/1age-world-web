@@ -338,7 +338,7 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
-        document.getElementById('intro-phase').textContent = mode === 'notice' ? 'World could not load.' : 'Loading World…';
+        document.getElementById('intro-phase').textContent = mode === 'notice' ? 'World could not load.' : '1AGE World is loading…';
 		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
@@ -393,7 +393,7 @@ const engine = new Engine(GODOT_CONFIG);
 					statusProgress.value = current;
 					const percent = Math.min(100, Math.floor(100 * current / total));
 					document.getElementById('intro-phase').textContent = percent === 100
-						? 'Starting World…' : 'Loading World… ' + percent + '%';
+						? 'Starting World…' : '1AGE World is loading… ' + percent + '%';
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');
