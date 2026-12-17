@@ -129,7 +129,7 @@ const Preloader = /** @constructor */ function () { // eslint-disable-line no-un
 		const reader = response.body.getReader();
 		return new Response(new ReadableStream({
 			start: function (controller) {
-				onloadprogress(reader, controller).then(function () {
+				return onloadprogress(reader, controller).then(function () {
 					controller.close();
 				});
 			},
@@ -525,7 +525,7 @@ const InternalConfig = function (initConfig) { // eslint-disable-line no-unused-
 	 * @param {string} loadPath
 	 * @param {Response} response
 	 */
-	Config.prototype.getModuleConfig = function (loadPath, response) {
+	Config.prototype.getModuleConfig = function (loadPath, response, reject) {
 		let r = response;
 		const gdext = this.gdextensionLibs;
 		return {
@@ -540,10 +540,10 @@ const InternalConfig = function (initConfig) { // eslint-disable-line no-unused-
 					onSuccess(result['instance'], result['module']);
 				}
 				if (typeof (WebAssembly.instantiateStreaming) !== 'undefined') {
-					WebAssembly.instantiateStreaming(Promise.resolve(r), imports).then(done);
+					WebAssembly.instantiateStreaming(Promise.resolve(r), imports).then(done).catch(reject);
 				} else {
-					r.arrayBuffer().then(function (buffer) {
-						WebAssembly.instantiate(buffer, imports).then(done);
+					r.arrayBuffer().catch(reject).then(function (buffer) {
+						if (buffer) WebAssembly.instantiate(buffer, imports).then(done).catch(reject);
 					});
 				}
 				r = null;
@@ -715,10 +715,10 @@ const Engine = (function () {
 					// Make sure to test that when refactoring.
 					return new Promise(function (resolve, reject) {
 						promise.then(function (response) {
-							const cloned = new Response(response.clone().body, { 'headers': [['content-type', 'application/wasm']] });
-							Godot(me.config.getModuleConfig(loadPath, cloned)).then(function (module) {
+							const cloned = new Response(response.body, { 'headers': [['content-type', 'application/wasm']] });
+							return Godot(me.config.getModuleConfig(loadPath, cloned, reject)).then(function (module) {
 								const paths = me.config.persistentPaths;
-								module['initFS'](paths).then(function (err) {
+								return module['initFS'](paths).then(function (err) {
 									me.rtenv = module;
 									if (me.config.unloadAfterInit) {
 										Engine.unload();
@@ -726,7 +726,7 @@ const Engine = (function () {
 									resolve();
 								});
 							});
-						});
+						}).catch(reject);
 					});
 				}
 				preloader.setProgressFunc(this.config.onProgress);

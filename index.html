@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>1AGE World</title>
+		<title>World</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -97,15 +97,18 @@ body {
   overflow-y: auto; touch-action: pan-y; font-family: system-ui, sans-serif;
 }
 #world-intro { text-align: center; max-width: 36rem; width: 100%; }
-#world-intro img { width: min(30vw, 132px); height: auto; }
-#world-intro h1 { font-size: clamp(22px, 5vw, 36px); letter-spacing: .12em; font-weight: 600; margin: 12px 0; }
+#world-intro img { display: block; margin: 0 auto; width: min(30vw, 132px); height: auto; }
+#world-intro h1 { font-size: clamp(22px, 5vw, 36px); letter-spacing: .12em; font-weight: 600; line-height: 1.1; padding-left: .12em; margin: -0.45em 0 0; }
+#oneage-earth-canvas { display: block; width: min(36vw, 144px, 23vh); height: auto; margin: min(2.5vh, 18px) auto 0; }
+#intro-retry { font: inherit; border: 0; border-radius: 5px; background: #1bfd9c; padding: 12px 22px; color: black; cursor: pointer; }
 #intro-phase { color: #b9b9b9; margin: 12px 0; }
 #intro-messages { text-align: left; margin: 18px auto; color: #e7e7e7; line-height: 1.5; overflow-wrap: anywhere; }
 #intro-messages p { margin: 8px 0; }
 #intro-ack { background: #1bfd9c; color: #03110a; font: 600 15px system-ui; border: 0; border-radius: 5px; padding: 12px 22px; cursor: pointer; }
 @media (max-height: 480px) {
-  #world-intro img { width: 68px; }
-  #world-intro h1, #intro-phase { margin: 5px 0; }
+  #world-intro img { display: block; margin: 0 auto; width: 68px; }
+  #world-intro h1 { margin-top: -5px; font-size: 20px; }
+  #intro-phase { margin: 5px 0; }
 }
 #status:has(#intro-messages:not([hidden])) { justify-content: safe center; }
 #intro-ack:focus-visible { outline: 2px solid white; outline-offset: 4px; }
@@ -116,7 +119,7 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
-	<meta name="1age-build" content="c7a3a4bce4eb82b9">
+	<meta name="1age-build" content="c65ad1b74b165b73">
 </head>
 	<body>
 		<canvas id="canvas">
@@ -130,13 +133,15 @@ body {
 		<div id="status">
 			<div id="world-intro">
                 <img src="https://1age.world/favicon-brand.svg" alt="" width="132" height="132">
-                <h1>1AGE WORLD</h1>
+                <h1>WORLD</h1>
+                <canvas id="oneage-earth-canvas" width="336" height="336" aria-hidden="true"></canvas>
                 <p id="intro-phase" role="status">Preparing World…</p>
                 <div id="intro-messages" hidden></div>
                 <button id="intro-ack" type="button" hidden>Continue</button>
             </div>
             <progress id="status-progress" aria-label="World download progress"></progress>
             <div id="status-notice" role="alert"></div>
+            <button id="intro-retry" type="button" hidden>Try again</button>
 		</div>
 
 		<!-- Site-owned announcements. Add text only; never request credentials here.
@@ -169,15 +174,138 @@ body {
             };
         }());
         </script>
+        <script>
+        // Godot writes the project name to the tab during startup.
+        new MutationObserver(() => {
+            if (document.title !== 'World') document.title = 'World';
+        }).observe(document.querySelector('title'), {childList: true, subtree: true, characterData: true});
+        const retry = document.getElementById('intro-retry');
+        retry.onclick = () => location.reload();
+        (function () {
+    const canvas = document.getElementById("oneage-earth-canvas");
+    if (!canvas) return;
+
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    const strip = document.createElement("canvas");
+    const stripContext = strip.getContext("2d");
+    if (!stripContext) return;
+
+    const image = new Image();
+    const tiles = [];
+
+    // Original 1AGE spherical Earth projection.
+    for (let row = 0; row < 32; row++) {
+        const top = -1 + row / 16;
+        const bottom = -1 + (row + 1) / 16;
+
+        const limit = Math.sqrt(
+            Math.max(0, 1 - ((top + bottom) / 2) ** 2)
+        );
+
+        const v1 = 0.5 + Math.asin(top) / Math.PI;
+        const v2 = 0.5 + Math.asin(bottom) / Math.PI;
+
+        for (let column = 0; column < 24; column++) {
+            const a = -Math.PI / 2 + column * Math.PI / 24;
+            const b = -Math.PI / 2 + (column + 1) * Math.PI / 24;
+
+            tiles.push({
+                left: limit * Math.sin(a),
+                right: limit * Math.sin(b),
+                top,
+                bottom,
+                u: 1 + a / (Math.PI * 2),
+                du: (b - a) / (Math.PI * 2),
+                v: v1,
+                dv: v2 - v1
+            });
+        }
+    }
+
+    function render(turn) {
+        context.clearRect(0, 0, 336, 336);
+
+        context.save();
+        context.beginPath();
+        context.arc(168, 168, 168, 0, Math.PI * 2);
+        context.clip();
+
+        context.fillStyle = "#000";
+        context.fillRect(0, 0, 336, 336);
+
+        for (const tile of tiles) {
+            context.drawImage(
+                strip,
+                (tile.u + turn) * image.width,
+                tile.v * image.height,
+                tile.du * image.width,
+                tile.dv * image.height,
+                (1 + tile.left) * 168 - 0.3,
+                (1 + tile.top) * 168 - 0.3,
+                (tile.right - tile.left) * 168 + 0.6,
+                (tile.bottom - tile.top) * 168 + 0.6
+            );
+        }
+
+        context.restore();
+    }
+
+    image.onload = () => {
+        strip.width = image.width * 3;
+        strip.height = image.height;
+
+        for (let i = 0; i < 3; i++) {
+            stripContext.drawImage(
+                image,
+                i * image.width,
+                0
+            );
+        }
+
+        const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        );
+
+        const started = performance.now();
+
+        render(0);
+
+        const timer = window.setInterval(() => {
+            // Godot removes its status overlay when World starts.
+            if (!canvas.isConnected) {
+                window.clearInterval(timer);
+                return;
+            }
+
+            if (document.hidden || reduced.matches) return;
+
+            const elapsed = (performance.now() - started) / 1000;
+            const turn = (elapsed / 32) % 1;
+
+            render(turn);
+        }, 100);
+    };
+
+    image.onerror = () => {
+        canvas.style.display = "none";
+        console.warn("1AGE World Earth texture unavailable.");
+    };
+
+    image.src = "https://1age.world/world-surface.png";
+        }());
+        </script>
         <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-c7a3a4bce4eb82b9.pck":13418256},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-c7a3a4bce4eb82b9.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-c65ad1b74b165b73.pck":13418256},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-c65ad1b74b165b73.pck"};
 const GODOT_THREADS_ENABLED = false;
 if (typeof Engine !== 'function') {
     document.getElementById('intro-phase').textContent = 'World could not load.';
     const notice = document.getElementById('status-notice');
     notice.textContent = 'The engine download failed. Check your connection and reload this page.';
     notice.style.display = 'block';
+    retry.hidden = false;
 } else {
 const engine = new Engine(GODOT_CONFIG);
 
@@ -188,13 +316,22 @@ const engine = new Engine(GODOT_CONFIG);
 
 	let initializing = true;
 	let statusMode = '';
+    let timer, received = -1;
+    function watchStartup() {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            document.getElementById('intro-phase').textContent = 'Still starting… Wait or try again.';
+            retry.hidden = false;
+        }, 60000);
+    }
 
 	function setStatusMode(mode) {
 		if (statusMode === mode || !initializing) {
 			return;
 		}
 		if (mode === 'hidden') {
-			statusOverlay.remove();
+			clearTimeout(timer);
+            statusOverlay.remove();
 			initializing = false;
 			return;
 		}
@@ -217,7 +354,9 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 
 	function displayFailureNotice(err) {
-		console.error(err);
+		clearTimeout(timer);
+        retry.hidden = false;
+        console.error(err);
 		if (err instanceof Error) {
 			setStatusNotice(err.message);
 		} else if (typeof err === 'string') {
@@ -239,9 +378,15 @@ const engine = new Engine(GODOT_CONFIG);
 	} else {
 		window.oneageIntroReady().then(() => {
         setStatusMode('progress');
+        watchStartup();
         return engine.startGame({
 			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
+				if (current !== received && initializing) {
+                    received = current;
+                    retry.hidden = true;
+                    watchStartup();
+                }
+                if (current > 0 && total > 0) {
 					statusProgress.max = total;
 					statusProgress.value = current;
 					const percent = Math.min(100, Math.floor(100 * current / total));
@@ -262,5 +407,4 @@ const engine = new Engine(GODOT_CONFIG);
 		</script>
 	</body>
 </html>
-
 
