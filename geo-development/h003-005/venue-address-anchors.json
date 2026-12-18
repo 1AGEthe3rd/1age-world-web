@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "crs": "EPSG:4326",
+  "sourceRun": 50414123663,
+  "sourceCommit": "25d01e709b3f976bda6f81d4b6167be2f4a779de",
+  "anchors": [
+    {
+      "id": "hq1-northleftchef",
+      "address": "5601 NE MARTIN LUTHER KING JR BLVD",
+      "addressId": 576323,
+      "buildingId": "1N1E15DD-13700-B1",
+      "parcelId": "1N1E15DD  13700",
+      "longitude": -122.66177587047565,
+      "latitude": 45.56355275662391,
+      "source": "https://www.portlandmaps.com/od/rest/services/COP_OpenData_Property/MapServer/1272/query",
+      "verifiedAt": "2026-12-18T23:55:54.505Z",
+      "precision": "City address point, not surveyed doorway",
+      "occupancy": "Virtual concept; no ownership or lease assertion"
+    },
+    {
+      "id": "hq1-nnb-gym",
+      "address": "2021 NE MARTIN LUTHER KING JR BLVD",
+      "addressId": 601395,
+      "buildingId": "1N1E27DD-100-B1",
+      "parcelId": "1N1E27DD  100",
+      "longitude": -122.66202604768901,
+      "latitude": 45.53748438393475,
+      "source": "https://www.portlandmaps.com/od/rest/services/COP_OpenData_Property/MapServer/1272/query",
+      "verifiedAt": "2026-12-18T23:55:54.513Z",
+      "precision": "City address point, not surveyed doorway",
+      "occupancy": "Virtual concept; no ownership or lease assertion"
+    }
+  ]
+}
