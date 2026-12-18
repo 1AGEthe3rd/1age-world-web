@@ -6,6 +6,7 @@ import {resolve,dirname,join,relative,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {buildMlkRoute} from './mlk-route.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const release=join(root,'geography/releases/536e25920321ce0fcb7c3d64e01333676c8722b4c06785915e75c5a59a1f24f8');
 const site=join(release,'site');
@@ -57,7 +58,28 @@ function patch(input,changes){
  }
  return input;
 }
-const view=patch(verified('geo001/view.mjs'),changes);
+const view=patch(patch(verified('geo001/view.mjs'),changes),[
+  [
+    "const guide=bridge||corridor?config.guide:region==='dc'?await json('./mlk.json'):null;",
+    "const guide=bridge||corridor?config.guide:rose?await json('./mlk-portland.json'):region==='dc'?await json('./mlk.json'):null;"
+  ],
+  [
+    "function stopTour(label=corridor?'Route tour':bridge?'Bridge tour':'MLK tour'){",
+    "function stopTour(label=corridor?'Route tour':bridge?'Bridge tour':rose?'MLK tour · jump to start':'MLK tour'){"
+  ],
+  [
+    "   [x,z]=guide.path[0];waypoint=1;remaining=guide.length;",
+    "   if(rose){\n    const first=guide.path[0],last=guide.path.at(-1);\n    if(Math.hypot(x-last[0],z-last[1])<Math.hypot(x-first[0],z-first[1]))guide.path.reverse();\n   }\n   [x,z]=guide.path[0];waypoint=1;remaining=guide.length;"
+  ],
+  [
+    "  if((bridge&&!onDeck(next,guide.path,drive?.88:.32))||blocked(next,buildings,drive?.88:.32))return stopTour('Blocked · retry');",
+    "  if((rose&&!config.tiles[Math.floor(next[0]/config.size)+'_'+Math.floor(next[1]/config.size)])||(bridge&&!onDeck(next,guide.path,drive?.88:.32))||blocked(next,buildings,drive?.88:.32))return stopTour('Blocked · retry');"
+  ],
+  [
+    "   return stopTour('Finished · replay');",
+    "   return stopTour(rose?'MLK tour · return trip':'Finished · replay');"
+  ]
+]);
 const html=patch(verified('geo001/index.html'),[["<button id=pdx>HQ1 · PDX</button>","<button id=pdx>HQ1 · Portland roads</button>"]]);
 const local=JSON.parse(verified('geo001/data/pdx/index.json'));
 const regional=JSON.parse(verified('geo001/data/rose/index.json'));
@@ -79,6 +101,8 @@ function distance(p,a,b){
 const nearest=Math.min(...mlk.flatMap(r=>r.path.slice(1).map((b,i)=>distance(spawn,r.path[i],b))));
 assert.ok(nearest<3,'Default spawn must be near MLK');
 console.log(JSON.stringify({localTiles:Object.keys(local.tiles).length,regionalTiles:Object.keys(regional.tiles).length,roadSegments:regional.stats.edges,spawnDistanceMeters:nearest}));
+const route=buildMlkRoute(regional,p=>JSON.parse(verified(p)));
+console.log(JSON.stringify({mlkMeters:route.length,sourceRoads:route.sourceRoadIds.length,waypoints:route.path.length,endpoints:route.endpoints}));
 if(process.argv[2]==='--check')process.exit(0);
 assert.ok(process.argv[2],'Provide a new preview destination or --check');
 const out=resolve(process.argv[2]);
@@ -89,4 +113,5 @@ assert.ok(rel.startsWith('..')&&!isAbsolute(rel),'Stage outside the repository')
 cpSync(site,out,{recursive:true,errorOnExist:true,force:false});
 writeFileSync(join(out,'geo001/view.mjs'),view);
 writeFileSync(join(out,'geo001/index.html'),html);
+writeFileSync(join(out,'geo001/mlk-portland.json'),JSON.stringify(route));
 console.log('Candidate preview staged at '+out+'; no release channel changed.');
