@@ -1,0 +1,47 @@
+name: H003 Portland address anchors
+on:
+  push:
+    branches: [build/h003-geography-continuation]
+    paths:
+      - '.github/workflows/h003-portland-addresses.yml'
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Resolve exact active City address points
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const endpoint='https://www.portlandmaps.com/od/rest/services/COP_OpenData_Property/MapServer/1272/query';
+          const addresses=[{id:'hq1-northleftchef',number:5601,zip:'97211'},{id:'hq1-nnb-gym',number:2021,zip:'97212'}];
+          const url=new URL(endpoint);
+          url.search=new URLSearchParams({
+            where:"ADDRESS_NUMBER IN (5601,2021) AND STREET_PREFIX_DIRECTION = 'NE' AND STREET_NAME LIKE 'MARTIN LUTHER KING%'",
+            outFields:'ADDRESS_ID,ADDRESS_NUMBER,ADDRESS_FULL,STREET_NAME_FULL,ZIP_CODE,UNIT,IS_MAIN_ADDRESS,BUILDING_ID,STATE_ID',
+            returnGeometry:'true',outSR:'4326',f:'json'
+          });
+          const response=await fetch(url,{signal:AbortSignal.timeout(45000)});
+          assert.ok(response.ok,'City GIS HTTP '+response.status);
+          const data=await response.json();
+          assert.ok(!data.error,JSON.stringify(data.error));
+          assert.ok(Array.isArray(data.features)&&!data.exceededTransferLimit,'Incomplete GIS response');
+          assert.equal(data.spatialReference?.wkid??data.spatialReference?.latestWkid,4326,'Expected WGS84');
+          const results=[];
+          for(const address of addresses){
+            const matches=data.features.filter(({attributes:a})=>a.ADDRESS_NUMBER===address.number&&String(a.ZIP_CODE)===address.zip&&!String(a.UNIT??'').trim());
+            console.log('Exact base-address candidates',address.id,JSON.stringify(matches));
+            const points=new Map();
+            for(const row of matches){
+              const {x,y}=row.geometry??{};
+              assert.ok(Number.isFinite(x)&&Number.isFinite(y)&&x>-123&&x<-122&&y>45&&y<46,'Unexpected coordinates');
+              points.set(x+','+y,row);
+            }
+            assert.equal(points.size,1,'Missing or ambiguous address point: '+address.id);
+            const row=[...points.values()][0];
+            results.push({id:address.id,address:row.attributes.ADDRESS_FULL,addressId:row.attributes.ADDRESS_ID,buildingId:row.attributes.BUILDING_ID,parcelId:row.attributes.STATE_ID,longitude:row.geometry.x,latitude:row.geometry.y,source:endpoint,verifiedAt:new Date().toISOString(),precision:'City address point, not surveyed doorway',occupancy:'Virtual concept; no ownership or lease assertion'});
+          }
+          console.log('H003_ADDRESS_ANCHORS='+JSON.stringify(results));
+          JS
