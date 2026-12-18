@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Regional explorer</title><body>
+<script type="module">
+try{
+ const channel=new URL('../current.json',location.href);
+ const state=await (await fetch(channel,{cache:'no-store'})).json();
+ if(!/^[0-9a-f]{64}$/.test(state.active))throw Error();
+ const target=new URL('releases/'+state.active+'/site/geo001/',channel);
+ target.search=location.search;
+ target.searchParams.set('app','world');
+ location.replace(target);
+}catch{document.body.textContent='Geography is temporarily unavailable. Reload to retry.'}
+</script>
