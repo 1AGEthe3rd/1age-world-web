@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HQ1 · Geographic residential review</title><style>body{margin:0;background:#17252b;color:#edf7ef;font:15px system-ui}header{padding:12px 16px}h1{font-size:20px;margin:6px 0}p{margin:5px 0;color:#c9d8da}a{color:#9de7d8}button{font:inherit;padding:8px;margin:4px;background:#30494b;color:white;border:1px solid #709b9d;border-radius:5px}label{display:inline-block;margin:5px 8px 5px 0}#stage{height:63vh;min-height:250px;touch-action:none}canvas{display:block}</style></head><body><header><a href="../">Return to HQ1</a> · <a href="../../homes/">Homes preview</a><h1>Residential 002 · Geographic review</h1><p>Load a generated GIS bundle. Source height only where documented; unknown heights are flat footprints. No real interiors or private household data.</p><label>Review JSON <input type="file" id="file" accept=".json,application/json"></label><p id="status" role="status">No data loaded.</p><button id="fit">Fit</button><button id="top">Overhead</button><button id="tilt">Oblique</button><button id="left">Rotate left</button><button id="right">Rotate right</button><button id="in">Zoom in</button><button id="out">Zoom out</button><div id="filters"></div></header><div id="stage"></div><script type="module">
+import * as T from '../../space/shared/three.module.js';
+const $=id=>document.getElementById(id),stage=$('stage'),status=$('status');
+const scene=new T.Scene();scene.background=new T.Color('#1d3037');scene.add(new T.HemisphereLight('#ffffff','#59665a',2));const sun=new T.DirectionalLight('#fff2d6',2);sun.position.set(120,160,80);scene.add(sun);
+const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));stage.append(renderer.domElement);
+const camera=new T.PerspectiveCamera(50,1,.1,10000),root=new T.Group();scene.add(root);
+const palette={'single-family-category':0xb8cfaa,'multi-family-category':0x6cbfc7,'other-predominant-use':0xbda384,unclassified:0x7b8791};
+const groups=Object.fromEntries(Object.keys(palette).map(k=>[k,new T.Group()]));Object.values(groups).forEach(g=>root.add(g));
+for(const [k,color] of Object.entries(palette)){const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=true;check.onchange=()=>{groups[k].visible=check.checked;refresh()};label.style.color='#'+color.toString(16);label.append(check,{'single-family-category':'Single-family category','multi-family-category':'Multi-family category','other-predominant-use':'Other use',unclassified:'Unclassified'}[k]);$('filters').append(label);}
+let target=new T.Vector3(),distance=200,theta=.5,phi=.75;
+function refresh(){camera.position.set(target.x+distance*Math.sin(phi)*Math.sin(theta),target.y+distance*Math.cos(phi),target.z+distance*Math.sin(phi)*Math.cos(theta));camera.lookAt(target);renderer.render(scene,camera);}
+function fit(){const b=new T.Box3().setFromObject(root);if(!b.isEmpty()){b.getCenter(target);const s=b.getSize(new T.Vector3());distance=Math.max(20,Math.max(s.x,s.z)*1.3/Math.min(1,camera.aspect));}refresh();}
+function resize(){const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();refresh();}
+new ResizeObserver(resize).observe(stage);
+function clear(){for(const group of Object.values(groups)){while(group.children.length){const m=group.children[0];group.remove(m);m.geometry.dispose();m.material.dispose();}}}
+function load(data){
+ if(data?.type!=='HQ1ResidentialGeography'||data.version!==1||data.reviewOnly!==true||data.projection!=='EPSG:32610'||!Array.isArray(data.buildings)||data.buildings.length>10000)throw Error('Invalid Residential 002 review bundle');
+ clear();
+ for(const b of data.buildings){
+  const group=groups[b.category];if(!group||!Array.isArray(b.polygons))throw Error('Unsupported building');
+  const height=b.heightMeters;
+  if(height!==null&&(!Number.isFinite(height)||height<.9||height>152.4))throw Error('Invalid source height');
+  for(const polygon of b.polygons){
+   const rings=polygon.map(r=>r.map(p=>{if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||p.some(n=>Math.abs(n)>5000))throw Error('Invalid metric position');return new T.Vector2(p[0],-p[1]);}));
+   const shape=new T.Shape(rings[0]);for(const ring of rings.slice(1))shape.holes.push(new T.Path(ring));
+   const geo=height===null?new T.ShapeGeometry(shape):new T.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,steps:1});
+   const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:palette[b.category],side:T.DoubleSide,roughness:.85}));mesh.rotation.x=-Math.PI/2;group.add(mesh);
+  }
+ }
+ status.textContent=data.buildings.length+' generalized buildings · '+data.buildings.filter(b=>b.heightMeters!==null).length+' with source height · '+(data.unresolved?.length??0)+' unresolved. Generalized volume only.';
+ fit();
+}
+$('file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>50e6)throw Error('File too large');load(JSON.parse(await f.text()));}catch(err){clear();refresh();status.textContent='Unable to load: '+err.message;}};
+$('fit').onclick=fit;$('top').onclick=()=>{phi=.001;refresh()};$('tilt').onclick=()=>{phi=.75;refresh()};$('left').onclick=()=>{theta-=.3;refresh()};$('right').onclick=()=>{theta+=.3;refresh()};$('in').onclick=()=>{distance=Math.max(5,distance*.75);refresh()};$('out').onclick=()=>{distance=Math.min(7000,distance/.75);refresh()};
+let drag=null;const c=renderer.domElement;c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!drag)return;const s=distance/Math.max(1,stage.clientHeight),dx=(e.clientX-drag[0])*s,dz=(e.clientY-drag[1])*s;target.x-=dx*Math.cos(theta)+dz*Math.sin(theta);target.z+=dx*Math.sin(theta)-dz*Math.cos(theta);drag=[e.clientX,e.clientY];refresh()};c.onlostpointercapture=c.onpointerup=c.onpointercancel=()=>drag=null;
+resize();
+</script></body></html>

@@ -1,0 +1,68 @@
+{
+  "reviewed": "2026-11-28",
+  "method": "Four frames per supplied video, at 10%, 30%, 55%, 80% of duration. Footage association supplied by founder; exact parcel/neighboring building identity unresolved. No raw imagery published.",
+  "files": [
+    {
+      "file": "IMG_1743(1).mp4",
+      "sha256": "bb16d2ec126b727d5e160f854569157e1614faf26ed1d3a62145e69130cc3f30",
+      "sampleSeconds": [
+        1.1,
+        3.2,
+        5.9,
+        8.5
+      ],
+      "observations": "Diamond chain-link; light-colored industrial building with red stripe and glazed overhead doors; business name not verified."
+    },
+    {
+      "file": "IMG_1744(1).mp4",
+      "sha256": "c005b1800c1ef733dba35b2b8f91ef9a2e571c5effa604b04d352f9659d4a352",
+      "sampleSeconds": [
+        0.4,
+        1.2,
+        2.1,
+        3.1
+      ],
+      "observations": "Open asphalt yard, cracks, two overhead doors, corrugated siding and gated side area."
+    },
+    {
+      "file": "IMG_1745(1).mp4",
+      "sha256": "eaa1bbc5de37d5f3b704d938ccf6bff51260656d4f11903a650f54ddf7b65bf8",
+      "sampleSeconds": [
+        0.3,
+        0.9,
+        1.6,
+        2.3
+      ],
+      "observations": "Vans behind diamond mesh, sidewalk at fence, partial sign."
+    },
+    {
+      "file": "IMG_1746(1).mp4",
+      "sha256": "274b7efc83e907f9f993085d1aa26b0996088199576fa8cc9e5296924b72e757",
+      "sampleSeconds": [
+        1,
+        3.1,
+        5.8,
+        8.4
+      ],
+      "observations": "Light-colored vans, passenger car, compact cab-over trucks facing street; fence posts, overhead lines, trees, leaf litter."
+    },
+    {
+      "file": "IMG_1747.mp4",
+      "sha256": "a0dfee6bb0b6d14fb9717428fcc234683e3332eadd9a54ce58c0a84e36bc46aa",
+      "sampleSeconds": [
+        1.8,
+        5.5,
+        10,
+        14.6
+      ],
+      "observations": "Low white building, dark red-brown fascia, window bars/awnings, asphalt parking court and buildings across road. Exact relation to dealership unverified."
+    }
+  ],
+  "unresolved": [
+    "Gate coordinates and width",
+    "Building footprint and garage ownership",
+    "Actual vehicle model counts, inventory, and parking positions",
+    "Location of final clip relative to dealership",
+    "Measured lot size"
+  ]
+}

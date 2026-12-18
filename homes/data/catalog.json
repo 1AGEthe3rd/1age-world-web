@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-28",
+  "coverage": {
+    "scope": "residential-discovery-pilot",
+    "complete": false
+  },
+  "sources": [
+    {
+      "id": "src-homes-homeforward-maple-mallory",
+      "publisher": "Home Forward",
+      "url": "https://www.homeforward.org/maple-mallory/",
+      "checkedAt": "2026-11-28",
+      "rights": "Public factual name and address only; no copied imagery, floor plans or bulk reuse rights."
+    },
+    {
+      "id": "src-homes-dcha-clara",
+      "publisher": "District of Columbia Housing Authority",
+      "url": "https://www.dchousing.org/properties/the-clara-on-mlk/",
+      "checkedAt": "2026-11-28",
+      "rights": "Public factual name and address only; no copied imagery, floor plans or bulk reuse rights."
+    },
+    {
+      "id": "src-homes-dcha-bridge",
+      "publisher": "District of Columbia Housing Authority",
+      "url": "https://www.dchousing.org/properties/the-bridge/",
+      "checkedAt": "2026-11-28",
+      "rights": "Public factual name and address only; no copied imagery, floor plans or bulk reuse rights."
+    }
+  ],
+  "properties": [
+    {
+      "id": "place-us-portland-maple-mallory",
+      "name": "Maple Mallory",
+      "cityId": "us-or-portland",
+      "district": "Northeast Portland",
+      "address": {
+        "line1": "3800 NE Mallory Avenue",
+        "city": "Portland",
+        "region": "Oregon",
+        "countryCode": "US",
+        "postalCode": "97212",
+        "kind": "public-leasing-office"
+      },
+      "coordinates": null,
+      "categories": [
+        "residential"
+      ],
+      "housingType": "apartments",
+      "verification": {
+        "status": "source_checked",
+        "sourceIds": [
+          "src-homes-homeforward-maple-mallory"
+        ],
+        "checkedAt": "2026-11-28",
+        "fields": [
+          "name",
+          "address",
+          "use"
+        ]
+      },
+      "physical": {
+        "status": "unknown",
+        "listingId": null,
+        "sourceIds": [],
+        "verifiedAt": null,
+        "expiresAt": null
+      },
+      "virtual": {
+        "status": "not_offered",
+        "spaceIds": []
+      },
+      "buildingIds": [],
+      "businessIds": [],
+      "worldDestination": null,
+      "updatedAt": "2026-11-28"
+    },
+    {
+      "id": "place-us-washington-clara-mlk",
+      "name": "The Clara on MLK",
+      "cityId": "us-dc-washington",
+      "district": "Ward 8",
+      "address": {
+        "line1": "2323 Martin Luther King Jr Avenue SE",
+        "city": "Washington",
+        "region": "District of Columbia",
+        "countryCode": "US",
+        "postalCode": "20020",
+        "kind": "public-property-address"
+      },
+      "coordinates": null,
+      "categories": [
+        "residential"
+      ],
+      "housingType": "apartments",
+      "verification": {
+        "status": "source_checked",
+        "sourceIds": [
+          "src-homes-dcha-clara"
+        ],
+        "checkedAt": "2026-11-28",
+        "fields": [
+          "name",
+          "address",
+          "use"
+        ]
+      },
+      "physical": {
+        "status": "unknown",
+        "listingId": null,
+        "sourceIds": [],
+        "verifiedAt": null,
+        "expiresAt": null
+      },
+      "virtual": {
+        "status": "not_offered",
+        "spaceIds": []
+      },
+      "buildingIds": [],
+      "businessIds": [],
+      "worldDestination": null,
+      "updatedAt": "2026-11-28"
+    },
+    {
+      "id": "place-us-washington-the-bridge",
+      "name": "The Bridge",
+      "cityId": "us-dc-washington",
+      "district": "Ward 8",
+      "address": {
+        "line1": "2442–2452 Martin Luther King Jr Avenue SE",
+        "city": "Washington",
+        "region": "District of Columbia",
+        "countryCode": "US",
+        "postalCode": "20020",
+        "kind": "public-property-address"
+      },
+      "coordinates": null,
+      "categories": [
+        "residential"
+      ],
+      "housingType": "apartments",
+      "verification": {
+        "status": "source_checked",
+        "sourceIds": [
+          "src-homes-dcha-bridge"
+        ],
+        "checkedAt": "2026-11-28",
+        "fields": [
+          "name",
+          "address",
+          "use"
+        ]
+      },
+      "physical": {
+        "status": "unknown",
+        "listingId": null,
+        "sourceIds": [],
+        "verifiedAt": null,
+        "expiresAt": null
+      },
+      "virtual": {
+        "status": "not_offered",
+        "spaceIds": []
+      },
+      "buildingIds": [],
+      "businessIds": [],
+      "worldDestination": null,
+      "updatedAt": "2026-11-28"
+    }
+  ]
+}

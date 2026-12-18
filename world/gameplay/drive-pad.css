@@ -1,0 +1,19 @@
+/* Full-width, mode-specific touch deck. Never layer walking controls over driving. */
+.hq1-drive-pad{position:fixed;z-index:46;inset:auto 0 max(20px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
+.hq1-drive-pad button{min-width:48px;min-height:48px;border:1px solid #8dc8b5;border-radius:12px;background:#081a20df;color:#c2f4df;display:grid;place-items:center;padding:12px;pointer-events:auto;touch-action:none;user-select:none;cursor:pointer}
+.hq1-drive-pad button svg{width:100%;height:100%;max-width:44px;max-height:44px;pointer-events:none}
+.hq1-drive-pad button.held,.hq1-drive-pad button:active{background:#255143;color:#e2ffdc}
+.hq1-drive-pad button:disabled{opacity:.38}
+.hq1-drive-pad button:focus-visible{outline:2px solid #c4ffe4;outline-offset:2px}
+.hq1-driving .hq1-drive-pad{inset:0}
+.hq1-driving #oneage-controller{display:none!important}
+.world-drive-bar{position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:2fr 1fr 2fr;gap:6px;align-items:stretch;padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:linear-gradient(transparent,#08141cbb)}
+.world-drive-steering,.hq1-drive-pedals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.world-drive-primary{display:grid;grid-template-rows:1fr 1fr;gap:4px}
+.world-drive-steering button,.hq1-drive-pedals button{height:clamp(100px,17vh,144px);width:100%;min-width:0}
+.world-drive-primary button{min-width:0;width:100%;height:100%;padding:6px}
+.world-drive-primary button svg{max-width:30px;max-height:30px}
+.world-drive-speed{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:grid;justify-items:center;line-height:1.05;background:#081a20ca;border:1px solid #81b6a76b;padding:9px 14px;border-radius:10px;color:#dff5e8;font-family:system-ui}
+.world-drive-speed strong{font-size:28px;font-variant-numeric:tabular-nums}
+.world-drive-speed small{font-size:10px;letter-spacing:.13em}
+.hq1-drive-pad[hidden],.hq1-drive-pad [hidden]{display:none!important}

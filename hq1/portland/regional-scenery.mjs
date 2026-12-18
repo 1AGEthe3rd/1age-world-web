@@ -1,0 +1,12 @@
+// Official station identity and scenery research queue; not a route or platform reconstruction.
+export const stationSource='https://www.trimet.org/max/stations.htm';
+export const stationArtSource='https://trimet.org/publicart/yellowline.htm';
+export const maxStationReviews=Object.freeze([
+ {id:'albina-mississippi',name:'Albina/Mississippi',location:'2599 N Interstate Ave',stopIds:['11506','11509'],approach:'Albina and Mississippi avenues',identity:'Industrial and musical neighborhood history',scenery:['street frontage','industrial structures','grade changes']},
+ {id:'overlook-park',name:'Overlook Park',location:'3698 N Interstate Ave',stopIds:['11505','11510'],approach:'N Overlook Boulevard',identity:'Light and nature themes',scenery:['park edge','residential streets','terrain']},
+ {id:'prescott',name:'N Prescott St',location:'4498 N Interstate Ave',stopIds:['11504','11511'],approach:'N Prescott Street',identity:'Rainwater collection and shipbuilding references',scenery:['streets','residential frontage','stormwater landscaping']},
+ {id:'killingsworth',name:'N Killingsworth St',location:'5598 / 5499 N Interstate Ave',stopIds:['11503','11512'],approach:'N/NE Killingsworth Street',identity:'Multicultural station design',scenery:['commercial frontage','residential side streets','crossings']},
+ {id:'rosa-parks',name:'Rosa Parks',location:'6598 / 6499 N Interstate Ave',stopIds:['11502','11513'],approach:'N/NE Rosa Parks Way',identity:'Indigenous art and nature themes',scenery:['neighborhood streets','greenspace','separate directional platforms']}
+].map(p=>Object.freeze({...p,line:'Yellow',geometryStatus:'requires-field-and-GIS-review',walkingConnection:'not-built',artRights:'review-before-reproduction'})));
+export const mountainReview=Object.freeze({terrainSource:'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer',viewpointSource:'https://www.portland.gov/parks/council-crest-park',peaks:Object.freeze(['Mount Hood','Mount St. Helens','Mount Adams','Mount Jefferson','Mount Rainier']),status:'terrain-and-visibility-review-required',rule:'Use georeferenced terrain, actual peak bearing, observer elevation, building occlusion and weather visibility; do not attach a fixed mountain to the camera.'});
+export function searchStationReviews(query=''){const words=String(query).trim().toLowerCase().split(/\s+/).filter(Boolean);return maxStationReviews.filter(s=>words.every(w=>[s.name,s.location,s.approach,'MAX Yellow Line station'].join(' ').toLowerCase().includes(w)));}

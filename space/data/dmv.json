@@ -1,0 +1,1382 @@
+{
+  "schemaVersion": 1,
+  "id": "us-dc-dmv",
+  "name": "Washington metropolitan area",
+  "updatedAt": "2026-11-25",
+  "cities": [
+    {
+      "id": "us-dc-washington",
+      "name": "Washington, D.C.",
+      "role": "first_explorable_city",
+      "coverage": "partial"
+    },
+    {
+      "id": "us-md-prince-georges",
+      "name": "Prince George’s County, Maryland",
+      "role": "metro_expansion",
+      "coverage": "planned"
+    },
+    {
+      "id": "us-va-arlington",
+      "name": "Arlington, Virginia",
+      "role": "metro_expansion",
+      "coverage": "planned"
+    },
+    {
+      "id": "us-va-alexandria",
+      "name": "Alexandria, Virginia",
+      "role": "metro_expansion",
+      "coverage": "planned"
+    },
+    {
+      "id": "us-md-howard",
+      "name": "Howard County, Maryland",
+      "role": "metro_expansion",
+      "coverage": "planned"
+    },
+    {
+      "id": "us-md-baltimore",
+      "name": "Baltimore, Maryland",
+      "role": "metro_expansion",
+      "coverage": "planned"
+    },
+    {
+      "id": "us-va-fairfax",
+      "name": "Fairfax County, Virginia",
+      "role": "metro_expansion",
+      "coverage": "planned"
+    },
+    {
+      "id": "us-va-prince-william",
+      "name": "Prince William County, Virginia",
+      "role": "metro_expansion",
+      "coverage": "planned"
+    },
+    {
+      "id": "us-md-anne-arundel",
+      "name": "Anne Arundel County, Maryland",
+      "role": "metro_expansion",
+      "coverage": "planned"
+    },
+    {
+      "id": "us-md-montgomery",
+      "name": "Montgomery County, Maryland",
+      "role": "metro_expansion",
+      "coverage": "planned"
+    },
+    {
+      "id": "us-md-harford",
+      "name": "Harford County, Maryland",
+      "role": "metro_expansion",
+      "coverage": "planned"
+    },
+    {
+      "id": "us-md-frederick",
+      "name": "Frederick County, Maryland",
+      "role": "metro_expansion",
+      "coverage": "planned"
+    },
+    {
+      "id": "us-md-st-marys",
+      "name": "St. Mary’s County, Maryland",
+      "role": "metro_expansion",
+      "coverage": "planned"
+    }
+  ],
+  "protectedZones": [
+    {
+      "id": "dc-southeast",
+      "cityId": "us-dc-washington",
+      "name": "Southeast Washington, D.C.",
+      "publicExploration": true,
+      "claimEligible": false
+    },
+    {
+      "id": "historic-anacostia",
+      "cityId": "us-dc-washington",
+      "name": "Historic Anacostia",
+      "parentId": "dc-southeast",
+      "publicExploration": true,
+      "claimEligible": false
+    },
+    {
+      "id": "hq2",
+      "cityId": "us-dc-washington",
+      "name": "HQ2",
+      "parentId": "historic-anacostia",
+      "publicExploration": true,
+      "claimEligible": false
+    },
+    {
+      "id": "dc-federal-landmarks",
+      "cityId": "us-dc-washington",
+      "name": "Protected landmarks and memorials",
+      "publicExploration": true,
+      "claimEligible": false
+    },
+    {
+      "id": "oneage-treasury",
+      "cityId": "us-dc-washington",
+      "name": "1AGE Department of Treasury",
+      "publicExploration": true,
+      "claimEligible": false
+    }
+  ],
+  "sources": {
+    "metro": "https://www.wmata.com/content/dam/wmata-com/maps/Rail%20Station%20Vicinity%20Maps/Anacostia_vicinity-map.pdf",
+    "park": "https://www.nps.gov/anac/index.htm",
+    "national-mall": "https://www.nps.gov/nama/learn/management/turf-management-guide-chapter-1-section-1.htm",
+    "washington-monument": "https://home.nps.gov/wamo/faqs.htm",
+    "lincoln-memorial": "https://home.nps.gov/linc/learn/historyculture/lincoln-memorial-building-statistics.htm",
+    "reflecting-pool": "https://www.nps.gov/places/000/lincoln-memorial-reflecting-pool.htm",
+    "bridge": "https://www.nps.gov/places/11th-street-bridge.htm",
+    "riverwalk": "https://home.nps.gov/anac/planyourvisit/anacostia-riverwalk-trail.htm",
+    "gateway": "https://www.mlkgatewaydc.com/",
+    "treasury-exterior": "https://home.treasury.gov/north-wing-architecture",
+    "anacostia-house": "https://www.mlkgatewaydc.com/anacostiahouse",
+    "anacostia-organics": "https://abca.dc.gov/service/find-medical-cannabis-retailer",
+    "second-chance-market": "https://www.openstreetmap.org/way/151561217",
+    "nams-market": "https://www.openstreetmap.org/way/295276792",
+    "therapy-mlk": "https://abca.dc.gov/service/find-medical-cannabis-retailer",
+    "green-line": "https://www.wmata.com/content/dam/wmata-com/maps/system-map-rail.pdf",
+    "navy-yard-west": "https://www.wmata.com/initiatives/plans/upload/Navy-Yard-Final_Report_Memo_2016-04-07.pdf",
+    "yellow-line": "https://www.wmata.com/ridertools/line/yellow",
+    "capital-one-arena": "https://www.capitalonearena.com/plan-your-visit/directions-parking",
+    "bep-visitor": "https://www.bep.gov/visitor-centers/washington-dc-tour-and-visitor-center",
+    "friendship-archway": "https://planning.dc.gov/page/chinatown-public-realm-plan",
+    "national-harbor-official": "https://www.nationalharbor.com/about/",
+    "mgm-national-harbor": "https://www.nationalharbor.com/directory/mgm-national-harbor-hotels/",
+    "harbor-waterfront": "https://www.nationalharbor.com/things-to-do/waterfront-district/",
+    "harbor-transport": "https://www.nationalharbor.com/about/getting-here/",
+    "alexandria-transit": "https://www.alexandriava.gov/GettingAround",
+    "king-street-trolley": "https://www.alexandriava.gov/public-transportation/king-street-trolley",
+    "alexandria-waterfront": "https://www.alexandriava.gov/historic-sites/african-american-heritage-trail-south-waterfront-route-stops-1-10",
+    "wilson-bridge": "https://www.alexandriava.gov/historic-sites/african-american-heritage-trail-south-waterfront-route-stops-11-19",
+    "harbor-official-hotels": "https://www.nationalharbor.com/where-to-stay/",
+    "harbor-tanger": "https://www.nationalharbor.com/directory/tanger-national-harbor/",
+    "harbor-marina": "https://www.nationalharbor.com/directory/national-harbor-marina/",
+    "corridor-md": "https://i95.exitexplorer.com/md/nb/",
+    "corridor-va": "https://www.vdot.virginia.gov/about/our-system/highways/exit-numbers/",
+    "potomac-mills": "https://www.simon.com/mall/potomac-mills/about",
+    "bwi-airport": "https://bwiairport.com/",
+    "military-fort-belvoir": "https://home.army.mil/belvoir/index.php",
+    "military-jbab": "https://installations.militaryonesource.mil/view-all",
+    "military-jba": "https://installations.militaryonesource.mil/view-all",
+    "military-fort-meade": "https://militarycompatibility.maryland.gov/Pages/Military-Installations-in-Maryland/fort-meade-home.aspx",
+    "military-jb-myer-henderson": "https://jtfncr.mdw.army.mil/",
+    "military-fort-mcnair": "https://jtfncr.mdw.army.mil/",
+    "military-quantico": "https://installations.militaryonesource.mil/view-all",
+    "military-washington-navy-yard": "https://ndw.cnic.navy.mil/Installations/NSA-Washington/",
+    "military-marine-barracks-washington": "https://www.barracks.marines.mil/",
+    "military-nsa-bethesda": "https://ndw.cnic.navy.mil/Bethesda/",
+    "military-nsa-annapolis": "https://ndw.cnic.navy.mil/Installations/NSA-Annapolis/",
+    "military-aberdeen-proving-ground": "https://militarycompatibility.maryland.gov/Pages/Military-Installations-in-Maryland/military-background-in-maryland.aspx",
+    "military-fort-detrick": "https://installations.militaryonesource.mil/view-all",
+    "military-nas-patuxent-river": "https://militarycompatibility.maryland.gov/Pages/Military-Installations-in-Maryland/military-background-in-maryland.aspx",
+    "national-army-museum": "https://www.thenmusa.org/visit/",
+    "live-casino-arundel": "https://www.livech.com/maryland/casino-and-gaming",
+    "horseshoe-baltimore": "https://baltimore.org/listings/horseshoe-baltimore/"
+  },
+  "destinations": [
+    {
+      "id": "hq2-gateway",
+      "name": "MLK & Marion Barry",
+      "district": "Historic Anacostia",
+      "cityId": "us-dc-washington",
+      "kind": "street",
+      "source": "gateway",
+      "arrival": [
+        14,
+        -19
+      ],
+      "lookAt": [
+        -24,
+        95
+      ],
+      "protectionZoneId": "hq2"
+    },
+    {
+      "id": "anacostia-park",
+      "name": "Anacostia Park · Riverwalk",
+      "district": "Southeast waterfront",
+      "cityId": "us-dc-washington",
+      "kind": "park",
+      "source": "riverwalk",
+      "arrival": [
+        -39,
+        -338
+      ],
+      "lookAt": [
+        -124,
+        -429
+      ],
+      "protectionZoneId": "dc-southeast"
+    },
+    {
+      "id": "anacostia-metro",
+      "name": "Anacostia Metro · Howard Road",
+      "district": "Southeast waterfront",
+      "cityId": "us-dc-washington",
+      "kind": "station",
+      "source": "metro",
+      "arrival": [
+        -537,
+        557
+      ],
+      "lookAt": [
+        -560,
+        574
+      ],
+      "protectionZoneId": "dc-southeast",
+      "railStop": "Anacostia"
+    },
+    {
+      "id": "11th-street-bridge",
+      "name": "11th Street Bridge · Southeast approach",
+      "district": "Southeast waterfront",
+      "cityId": "us-dc-washington",
+      "kind": "bridge",
+      "source": "bridge",
+      "arrival": [
+        -106,
+        -399
+      ],
+      "lookAt": [
+        -196,
+        -514
+      ],
+      "protectionZoneId": "dc-southeast"
+    },
+    {
+      "id": "oneage-treasury",
+      "name": "1AGE Department of Treasury",
+      "district": "Downtown Washington",
+      "cityId": "us-dc-washington",
+      "kind": "education",
+      "source": "treasury-exterior",
+      "protectionZoneId": "oneage-treasury",
+      "plannedRooms": [
+        "Treasury Grand Hall",
+        "$1AGE Digital Mint",
+        "Cryptocurrency Network Chamber",
+        "Cryptocurrency Law Library"
+      ]
+    },
+    {
+      "id": "white-house",
+      "name": "White House · Public exterior",
+      "district": "Downtown Washington",
+      "cityId": "us-dc-washington",
+      "kind": "landmark",
+      "protectionZoneId": "dc-federal-landmarks"
+    },
+    {
+      "id": "national-mall",
+      "name": "National Mall",
+      "district": "Downtown Washington",
+      "cityId": "us-dc-washington",
+      "kind": "landmark",
+      "protectionZoneId": "dc-federal-landmarks",
+      "source": "national-mall",
+      "arrival": [
+        -3035,
+        -2473
+      ],
+      "lookAt": [
+        -4044,
+        -2455
+      ],
+      "statusNote": "Walkable schematic central Mall landscape. Public lawn and pathway concept with Washington Monument and Lincoln Memorial exteriors; other monuments and continuous street connections remain pending. Geographic anchor corrected; surrounding layout still provisional."
+    },
+    {
+      "id": "washington-monument",
+      "name": "Washington Monument",
+      "district": "National Mall",
+      "cityId": "us-dc-washington",
+      "kind": "landmark",
+      "protectionZoneId": "dc-federal-landmarks",
+      "source": "washington-monument",
+      "arrival": [
+        -3944,
+        -2455
+      ],
+      "lookAt": [
+        -4044,
+        -2455
+      ],
+      "statusNote": "Early public exterior, approximately real height and width; placement and surrounding grounds are schematic. Interior not available. Geographic anchor corrected; surrounding layout still provisional."
+    },
+    {
+      "id": "lincoln-memorial",
+      "name": "Lincoln Memorial",
+      "district": "National Mall",
+      "cityId": "us-dc-washington",
+      "kind": "landmark",
+      "protectionZoneId": "dc-federal-landmarks",
+      "source": "lincoln-memorial",
+      "arrival": [
+        -5270,
+        -2439
+      ],
+      "lookAt": [
+        -5340,
+        -2439
+      ],
+      "statusNote": "Early public exterior on extended schematic Mall grounds. Interior and statue pending; Reflecting Pool landscape is now a separate destination. Geographic anchor corrected; surrounding layout still provisional."
+    },
+    {
+      "id": "reflecting-pool",
+      "name": "Lincoln Memorial Reflecting Pool",
+      "district": "National Mall",
+      "cityId": "us-dc-washington",
+      "kind": "landmark",
+      "protectionZoneId": "dc-federal-landmarks",
+      "source": "reflecting-pool",
+      "arrival": [
+        -5141,
+        -2474
+      ],
+      "lookAt": [
+        -4553,
+        -2443
+      ],
+      "statusNote": "Early walkable pool-side paths and animated water with ambient waterfowl. Approximate placement; no swimming access or actual mirror reflections yet. Geographic anchor corrected; surrounding layout still provisional."
+    },
+    {
+      "id": "jefferson-memorial",
+      "name": "Jefferson Memorial",
+      "district": "Tidal Basin",
+      "cityId": "us-dc-washington",
+      "kind": "landmark",
+      "protectionZoneId": "dc-federal-landmarks"
+    },
+    {
+      "id": "mlk-memorial",
+      "name": "Martin Luther King, Jr. Memorial",
+      "district": "Tidal Basin",
+      "cityId": "us-dc-washington",
+      "kind": "landmark",
+      "protectionZoneId": "dc-federal-landmarks"
+    },
+    {
+      "id": "capitol-exterior",
+      "name": "U.S. Capitol · Public exterior",
+      "district": "Capitol Hill",
+      "cityId": "us-dc-washington",
+      "kind": "landmark",
+      "protectionZoneId": "dc-federal-landmarks"
+    },
+    {
+      "id": "smithsonian",
+      "name": "Smithsonian public destinations",
+      "district": "National Mall",
+      "cityId": "us-dc-washington",
+      "kind": "landmark",
+      "protectionZoneId": "dc-federal-landmarks"
+    },
+    {
+      "id": "navy-yard",
+      "name": "Navy Yard",
+      "district": "Capitol Riverfront",
+      "cityId": "us-dc-washington",
+      "kind": "neighborhood"
+    },
+    {
+      "id": "capitol-hill",
+      "name": "Capitol Hill",
+      "district": "Washington, D.C.",
+      "cityId": "us-dc-washington",
+      "kind": "neighborhood"
+    },
+    {
+      "id": "southwest-waterfront",
+      "name": "Southwest Waterfront",
+      "district": "Washington, D.C.",
+      "cityId": "us-dc-washington",
+      "kind": "neighborhood"
+    },
+    {
+      "id": "georgetown",
+      "name": "Georgetown",
+      "district": "Washington, D.C.",
+      "cityId": "us-dc-washington",
+      "kind": "neighborhood"
+    },
+    {
+      "id": "southern-avenue",
+      "name": "Southern Avenue Metro",
+      "district": "Prince George’s County",
+      "cityId": "us-md-prince-georges",
+      "kind": "station",
+      "source": "green-line",
+      "railStop": "Southern Avenue"
+    },
+    {
+      "id": "national-harbor",
+      "name": "National Harbor",
+      "district": "Prince George’s County",
+      "cityId": "us-md-prince-georges",
+      "kind": "neighborhood",
+      "address": "165 Waterfront Street, National Harbor, Maryland",
+      "source": "national-harbor-official",
+      "statusNote": "Original schematic walkable waterfront preview; no surveyed tiles or actual route. Regional geographic reference recorded; continuous 3D geography is not yet available."
+    },
+    {
+      "id": "rosslyn",
+      "name": "Rosslyn",
+      "district": "Arlington",
+      "cityId": "us-va-arlington",
+      "kind": "neighborhood"
+    },
+    {
+      "id": "pentagon-city",
+      "name": "Pentagon City",
+      "district": "Arlington",
+      "cityId": "us-va-arlington",
+      "kind": "neighborhood"
+    },
+    {
+      "id": "old-town-alexandria",
+      "name": "Old Town Alexandria",
+      "district": "Alexandria",
+      "cityId": "us-va-alexandria",
+      "kind": "neighborhood",
+      "source": "alexandria-waterfront",
+      "statusNote": "Original schematic waterfront preview; surveyed streets and buildings pending. Regional geographic reference recorded; continuous 3D geography is not yet available."
+    },
+    {
+      "id": "anacostia-house",
+      "name": "Anacostia House · 1916 13th Street SE",
+      "district": "Historic Anacostia",
+      "cityId": "us-dc-washington",
+      "kind": "building",
+      "source": "anacostia-house",
+      "arrival": [
+        137,
+        69
+      ],
+      "lookAt": [
+        136.8,
+        70.14
+      ],
+      "protectionZoneId": "hq2"
+    },
+    {
+      "id": "anacostia-organics",
+      "name": "Anacostia Organics",
+      "address": "2022 Martin Luther King Jr. Avenue SE",
+      "district": "Southeast Washington, D.C.",
+      "cityId": "us-dc-washington",
+      "kind": "Medical cannabis dispensary",
+      "source": "anacostia-organics",
+      "protectionZoneId": "dc-southeast",
+      "statusNote": "Listed in the DC ABCA medical cannabis retailer directory. Current opening hours unverified.",
+      "arrival": [
+        -27,
+        163
+      ],
+      "lookAt": [
+        -27.99,
+        162.69
+      ]
+    },
+    {
+      "id": "second-chance-market",
+      "name": "2nd Chance Convenience Store",
+      "address": "2026 Martin Luther King Jr. Avenue SE",
+      "district": "Southeast Washington, D.C.",
+      "cityId": "us-dc-washington",
+      "kind": "Corner store",
+      "source": "second-chance-market",
+      "protectionZoneId": "dc-southeast",
+      "statusNote": "OpenStreetMap lists this store at this address. Current operations unverified.",
+      "arrival": [
+        -32,
+        173
+      ],
+      "lookAt": [
+        -31.54,
+        171.49
+      ]
+    },
+    {
+      "id": "nams-market",
+      "name": "Nam’s Market",
+      "address": "1327 W Street SE",
+      "district": "Southeast Washington, D.C.",
+      "cityId": "us-dc-washington",
+      "kind": "Corner store",
+      "source": "nams-market",
+      "protectionZoneId": "dc-southeast",
+      "statusNote": "OpenStreetMap lists this store at this address. Current operations unverified.",
+      "arrival": [
+        159,
+        349
+      ],
+      "lookAt": [
+        160.76,
+        349.43
+      ]
+    },
+    {
+      "id": "therapy-mlk",
+      "name": "Therapy",
+      "address": "2923 Martin Luther King Jr. Avenue SE",
+      "district": "Southeast Washington, D.C.",
+      "cityId": "us-dc-washington",
+      "kind": "Medical cannabis dispensary",
+      "source": "therapy-mlk",
+      "protectionZoneId": "dc-southeast",
+      "statusNote": "Listed in the DC ABCA medical cannabis retailer directory. Current opening hours unverified."
+    },
+    {
+      "id": "navy-yard-ballpark",
+      "name": "Navy Yard–Ballpark Metro",
+      "district": "Capitol Riverfront",
+      "cityId": "us-dc-washington",
+      "kind": "station",
+      "source": "green-line",
+      "railStop": "Navy Yard–Ballpark"
+    },
+    {
+      "id": "congress-heights-metro",
+      "name": "Congress Heights Metro",
+      "district": "Southeast Washington, D.C.",
+      "cityId": "us-dc-washington",
+      "kind": "station",
+      "source": "green-line",
+      "railStop": "Congress Heights"
+    },
+    {
+      "id": "naylor-road",
+      "name": "Naylor Road Metro",
+      "district": "Prince George’s County",
+      "cityId": "us-md-prince-georges",
+      "kind": "station",
+      "source": "green-line",
+      "railStop": "Naylor Road"
+    },
+    {
+      "id": "suitland-metro",
+      "name": "Suitland Metro",
+      "district": "Prince George’s County",
+      "cityId": "us-md-prince-georges",
+      "kind": "station",
+      "source": "green-line",
+      "railStop": "Suitland"
+    },
+    {
+      "id": "branch-avenue",
+      "name": "Branch Avenue Metro",
+      "district": "Prince George’s County",
+      "cityId": "us-md-prince-georges",
+      "kind": "station",
+      "source": "green-line",
+      "railStop": "Branch Avenue"
+    },
+    {
+      "id": "navy-yard-half-street",
+      "name": "Navy Yard–Ballpark · Half Street entrance",
+      "address": "55 M Street SE",
+      "district": "Capitol Riverfront",
+      "cityId": "us-dc-washington",
+      "kind": "station entrance",
+      "source": "navy-yard-west",
+      "arrival": [
+        -1623.54,
+        -970.41
+      ],
+      "lookAt": [
+        -1624.34,
+        -982.41
+      ],
+      "protectionZoneId": "dc-southeast"
+    },
+    {
+      "id": "lenfant-green",
+      "name": "L'Enfant Plaza · Green Line",
+      "district": "Southwest Washington",
+      "cityId": "us-dc-washington",
+      "kind": "station",
+      "source": "green-line",
+      "railStop": "L'Enfant Plaza",
+      "railLine": "green"
+    },
+    {
+      "id": "waterfront-metro",
+      "name": "Waterfront · Green Line",
+      "district": "Southwest Washington",
+      "cityId": "us-dc-washington",
+      "kind": "station",
+      "source": "green-line",
+      "railStop": "Waterfront",
+      "railLine": "green"
+    },
+    {
+      "id": "lenfant-yellow",
+      "name": "L'Enfant Plaza · Yellow Line",
+      "district": "Southwest Washington",
+      "cityId": "us-dc-washington",
+      "kind": "station",
+      "source": "yellow-line",
+      "railStop": "L'Enfant Plaza",
+      "railLine": "yellow"
+    },
+    {
+      "id": "pentagon-metro",
+      "name": "Pentagon · Yellow Line",
+      "district": "Arlington",
+      "cityId": "us-va-arlington",
+      "kind": "station",
+      "source": "yellow-line",
+      "railStop": "Pentagon",
+      "railLine": "yellow"
+    },
+    {
+      "id": "pentagon-city-metro",
+      "name": "Pentagon City · Yellow Line",
+      "district": "Arlington",
+      "cityId": "us-va-arlington",
+      "kind": "station",
+      "source": "yellow-line",
+      "railStop": "Pentagon City",
+      "railLine": "yellow"
+    },
+    {
+      "id": "crystal-city-metro",
+      "name": "Crystal City · Yellow Line",
+      "district": "Arlington",
+      "cityId": "us-va-arlington",
+      "kind": "station",
+      "source": "yellow-line",
+      "railStop": "Crystal City",
+      "railLine": "yellow"
+    },
+    {
+      "id": "dca-metro",
+      "name": "Ronald Reagan Washington National Airport · Yellow Line",
+      "district": "Arlington",
+      "cityId": "us-va-arlington",
+      "kind": "station",
+      "source": "yellow-line",
+      "railStop": "Ronald Reagan Washington National Airport",
+      "railLine": "yellow"
+    },
+    {
+      "id": "capital-one-arena",
+      "name": "Capital One Arena",
+      "address": "601 F Street NW",
+      "district": "Gallery Place · Chinatown",
+      "cityId": "us-dc-washington",
+      "kind": "sporting venue",
+      "source": "capital-one-arena",
+      "statusNote": "Original virtual arena with a dedicated early street-side exterior and separate interior. Schematic geometry, no surveyed dimensions, affiliation or live media. Mapped landmark alignment corrected; street and building footprints remain provisional.",
+      "arrival": [
+        -2842,
+        -3362
+      ],
+      "lookAt": [
+        -2842,
+        -3365
+      ]
+    },
+    {
+      "id": "gallery-place-green",
+      "name": "Gallery Place · Green Line",
+      "district": "Chinatown · Downtown Washington",
+      "cityId": "us-dc-washington",
+      "kind": "station",
+      "source": "green-line",
+      "railStop": "Gallery Place",
+      "railLine": "green",
+      "statusNote": "Compressed virtual platform; surrounding streets are not reconstructed."
+    },
+    {
+      "id": "archives-green",
+      "name": "Archives · Green Line",
+      "district": "Penn Quarter · Downtown Washington",
+      "cityId": "us-dc-washington",
+      "kind": "station",
+      "source": "green-line",
+      "railStop": "Archives",
+      "railLine": "green",
+      "statusNote": "Compressed virtual platform; surrounding streets are not reconstructed."
+    },
+    {
+      "id": "gallery-place-street",
+      "name": "Gallery Place · Street preview",
+      "district": "Chinatown · Downtown Washington",
+      "cityId": "us-dc-washington",
+      "kind": "station entrance",
+      "source": "green-line",
+      "arrival": [
+        -2869,
+        -3589
+      ],
+      "lookAt": [
+        -2865,
+        -3589
+      ],
+      "statusNote": "Early walkable street preview with marked crossings, street-name signs, streetlights and provisional facade treatments. Metro entrance marker connects to the Green Line. Mapped landmark alignment corrected; street and building footprints remain provisional."
+    },
+    {
+      "id": "bep-visitor-center",
+      "name": "Bureau of Engraving and Printing · Visitor Center",
+      "address": "14th and C Streets SW",
+      "district": "Southwest Washington · National Mall",
+      "cityId": "us-dc-washington",
+      "kind": "landmark",
+      "source": "bep-visitor",
+      "protectionZoneId": "dc-federal-landmarks",
+      "statusNote": "Public education reference; virtual exterior and visitor center not built. Independent of 1AGE Treasury. No access to restricted areas."
+    },
+    {
+      "id": "friendship-archway",
+      "name": "Chinatown Friendship Archway",
+      "address": "7th and H Streets NW",
+      "district": "Gallery Place · Chinatown",
+      "cityId": "us-dc-washington",
+      "kind": "landmark",
+      "source": "friendship-archway",
+      "arrival": [
+        -2890,
+        -3595
+      ],
+      "lookAt": [
+        -2865,
+        -3604
+      ],
+      "statusNote": "Early procedural exterior in the schematic downtown preview. Overall dimensions based on public historic records; roof details and local placement are approximate. Mapped landmark alignment corrected; street and building footprints remain provisional."
+    },
+    {
+      "id": "mgm-national-harbor",
+      "name": "MGM National Harbor",
+      "address": "101 MGM National Avenue, Oxon Hill, Maryland",
+      "kind": "resort and casino landmark",
+      "source": "mgm-national-harbor",
+      "statusNote": "Real-world resort record with independent 1AGE resort concept; no MGM affiliation, replica or monetary wagering. Regional geographic reference recorded; continuous 3D geography is not yet available.",
+      "cityId": "us-md-prince-georges",
+      "district": "National Harbor, Maryland"
+    },
+    {
+      "id": "harbor-waterfront",
+      "name": "National Harbor Waterfront District",
+      "kind": "waterfront district",
+      "source": "harbor-waterfront",
+      "statusNote": "Original schematic walkable waterfront preview; no surveyed tiles or actual route.",
+      "cityId": "us-md-prince-georges",
+      "district": "National Harbor, Maryland"
+    },
+    {
+      "id": "harbor-capital-wheel",
+      "name": "The Capital Wheel",
+      "kind": "attraction",
+      "source": "national-harbor-official",
+      "statusNote": "Miniature landmark preview; ride not implemented. Regional geographic reference recorded; continuous 3D geography is not yet available.",
+      "cityId": "us-md-prince-georges",
+      "district": "National Harbor, Maryland"
+    },
+    {
+      "id": "harbor-gaylord",
+      "name": "Gaylord National Resort",
+      "kind": "hotel and convention center",
+      "source": "national-harbor-official",
+      "statusNote": "Resort exterior and public spaces planned. Regional geographic reference recorded; continuous 3D geography is not yet available.",
+      "cityId": "us-md-prince-georges",
+      "district": "National Harbor, Maryland"
+    },
+    {
+      "id": "potomac-yard-metro",
+      "name": "Potomac Yard · Yellow Line",
+      "kind": "station",
+      "source": "yellow-line",
+      "statusNote": "Compressed virtual platform only.",
+      "cityId": "us-va-alexandria",
+      "district": "Alexandria, Virginia",
+      "railStop": "Potomac Yard",
+      "railLine": "yellow"
+    },
+    {
+      "id": "braddock-road-metro",
+      "name": "Braddock Road · Yellow Line",
+      "kind": "station",
+      "source": "yellow-line",
+      "statusNote": "Compressed virtual platform only.",
+      "cityId": "us-va-alexandria",
+      "district": "Alexandria, Virginia",
+      "railStop": "Braddock Road",
+      "railLine": "yellow"
+    },
+    {
+      "id": "king-street-metro",
+      "name": "King St–Old Town · Yellow Line",
+      "kind": "station",
+      "source": "alexandria-transit",
+      "statusNote": "Compressed platform connected to schematic station approach. Regional geographic reference recorded; continuous 3D geography is not yet available.",
+      "cityId": "us-va-alexandria",
+      "district": "Alexandria, Virginia",
+      "railStop": "King St-Old Town",
+      "railLine": "yellow"
+    },
+    {
+      "id": "alexandria-market-square",
+      "name": "Market Square",
+      "kind": "landmark",
+      "source": "king-street-trolley",
+      "statusNote": "Planned civic square and trolley destination.",
+      "cityId": "us-va-alexandria",
+      "district": "Alexandria, Virginia"
+    },
+    {
+      "id": "alexandria-union-station",
+      "name": "Alexandria Union Station",
+      "kind": "station",
+      "source": "alexandria-transit",
+      "statusNote": "Planned intercity rail connection.",
+      "cityId": "us-va-alexandria",
+      "district": "Alexandria, Virginia"
+    },
+    {
+      "id": "jones-point-park",
+      "name": "Jones Point Park",
+      "kind": "park",
+      "source": "wilson-bridge",
+      "statusNote": "Planned public waterfront trail. Regional geographic reference recorded; continuous 3D geography is not yet available.",
+      "cityId": "us-va-alexandria",
+      "district": "Alexandria, Virginia"
+    },
+    {
+      "id": "woodrow-wilson-bridge",
+      "name": "Woodrow Wilson Bridge",
+      "kind": "bridge",
+      "source": "wilson-bridge",
+      "statusNote": "Independent walkable trail preview. Highway exit signs, live-traffic-ready board and optional simulated ambient vehicles. Live feed, geographic shoreline, driving and regional road connections pending. Ambient vehicles are not real users. NPC fleet represents four named 2025 production models at published dimensions; provisional exterior meshes, not actual inventory.",
+      "cityId": "us-va-alexandria",
+      "district": "Alexandria, Virginia"
+    },
+    {
+      "id": "harbor-tanger",
+      "name": "Tanger National Harbor",
+      "kind": "shopping district",
+      "address": "6800 Oxon Hill Road, Oxon Hill, Maryland",
+      "source": "harbor-tanger",
+      "cityId": "us-md-prince-georges",
+      "district": "National Harbor, Maryland",
+      "statusNote": "Public reference record. Georeferenced exterior, building footprint and walkable access pending. Regional geographic reference recorded; continuous 3D geography is not yet available."
+    },
+    {
+      "id": "harbor-marina",
+      "name": "National Harbor Marina",
+      "kind": "marina",
+      "source": "harbor-marina",
+      "cityId": "us-md-prince-georges",
+      "district": "National Harbor, Maryland",
+      "statusNote": "Public reference record. Georeferenced exterior, building footprint and walkable access pending. Regional geographic reference recorded; continuous 3D geography is not yet available."
+    },
+    {
+      "id": "harbor-westin",
+      "name": "The Westin National Harbor",
+      "kind": "hotel",
+      "address": "171 Waterfront Street, National Harbor, Maryland",
+      "source": "harbor-official-hotels",
+      "cityId": "us-md-prince-georges",
+      "district": "National Harbor, Maryland",
+      "statusNote": "Public reference record. Georeferenced exterior, building footprint and walkable access pending."
+    },
+    {
+      "id": "harbor-ac-hotel",
+      "name": "AC Hotel National Harbor",
+      "kind": "hotel",
+      "address": "156 Waterfront Street, National Harbor, Maryland",
+      "source": "harbor-official-hotels",
+      "cityId": "us-md-prince-georges",
+      "district": "National Harbor, Maryland",
+      "statusNote": "Public reference record. Georeferenced exterior, building footprint and walkable access pending."
+    },
+    {
+      "id": "harbor-hyatt-place",
+      "name": "Hyatt Place National Harbor",
+      "kind": "hotel",
+      "address": "123 Waterfront Street, National Harbor, Maryland",
+      "source": "harbor-official-hotels",
+      "cityId": "us-md-prince-georges",
+      "district": "National Harbor, Maryland",
+      "statusNote": "Public reference record. Georeferenced exterior, building footprint and walkable access pending."
+    },
+    {
+      "id": "harbor-hampton",
+      "name": "Hampton Inn & Suites National Harbor",
+      "kind": "hotel",
+      "address": "250 Waterfront Street, National Harbor, Maryland",
+      "source": "harbor-official-hotels",
+      "cityId": "us-md-prince-georges",
+      "district": "National Harbor, Maryland",
+      "statusNote": "Public reference record. Georeferenced exterior, building footprint and walkable access pending."
+    },
+    {
+      "id": "harbor-residence-inn",
+      "name": "Residence Inn by Marriott",
+      "kind": "hotel",
+      "address": "192 Waterfront Street, National Harbor, Maryland",
+      "source": "harbor-official-hotels",
+      "cityId": "us-md-prince-georges",
+      "district": "National Harbor, Maryland",
+      "statusNote": "Public reference record. Georeferenced exterior, building footprint and walkable access pending."
+    },
+    {
+      "id": "corridor-college-park",
+      "name": "College Park / Greenbelt · I-95 exit 25",
+      "kind": "regional development district",
+      "district": "Maryland",
+      "cityId": "us-md-prince-georges",
+      "source": "corridor-md",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings. Source-backed highway geographic review available. Civilian building sample review available. Two independent bounded lane-guided highway samples available in the driving pilot. No continuous regional travel, exit navigation or verified elevation. Neighborhood topology review available with acquired complete road node IDs; full data in combined review archive. Not verified turn-by-turn navigation or building access."
+    },
+    {
+      "id": "corridor-beltsville",
+      "name": "Beltsville / Calverton · I-95 exit 29",
+      "kind": "regional development district",
+      "district": "Maryland",
+      "cityId": "us-md-prince-georges",
+      "source": "corridor-md",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings."
+    },
+    {
+      "id": "corridor-laurel",
+      "name": "Laurel / Burtonsville · I-95 exit 33",
+      "kind": "regional development district",
+      "district": "Maryland",
+      "cityId": "us-md-prince-georges",
+      "source": "corridor-md",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings. Separate I-95 sample near Exit 33. Two source-backed lane-guided carriageway previews; no continuous travel, ramp driving, verified elevation or local business/housing coverage in this sample. Civilian neighborhood review uses the existing highway base; source-backed building samples and signal nodes are now included. Full civilian source package available for review; local streets unavailable. No invented properties."
+    },
+    {
+      "id": "corridor-north-laurel",
+      "name": "North Laurel / Scaggsville · I-95 exit 35",
+      "kind": "regional development district",
+      "district": "Maryland",
+      "cityId": "us-md-howard",
+      "source": "corridor-md",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings."
+    },
+    {
+      "id": "corridor-savage",
+      "name": "Savage / Columbia · I-95 exit 38",
+      "kind": "regional development district",
+      "district": "Maryland",
+      "cityId": "us-md-howard",
+      "source": "corridor-md",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings."
+    },
+    {
+      "id": "corridor-jessup",
+      "name": "Jessup / Columbia · I-95 exit 41",
+      "kind": "regional development district",
+      "district": "Maryland",
+      "cityId": "us-md-howard",
+      "source": "corridor-md",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings."
+    },
+    {
+      "id": "corridor-elkridge",
+      "name": "Elkridge / Ellicott City · I-95 exit 43",
+      "kind": "regional development district",
+      "district": "Maryland",
+      "cityId": "us-md-howard",
+      "source": "corridor-md",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings."
+    },
+    {
+      "id": "corridor-bwi",
+      "name": "BWI Airport / Catonsville · I-95 exit 47",
+      "kind": "regional development district",
+      "district": "Maryland",
+      "cityId": "us-md-baltimore",
+      "source": "corridor-md",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings."
+    },
+    {
+      "id": "corridor-baltimore",
+      "name": "Baltimore / Downtown · I-95 exit 53",
+      "kind": "regional development district",
+      "district": "Maryland",
+      "cityId": "us-md-baltimore",
+      "source": "corridor-md",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings. Separate Baltimore approach sample near Exit 50, not the downtown Exit 53 destination. Two source-backed lane-guided carriageway previews; no continuous travel, ramp driving, verified elevation or local business/housing coverage in this sample. Civilian neighborhood review uses the existing highway base; source-backed building samples and signal nodes are now included. Full civilian source package available for review; local streets unavailable. No invented properties. Neighborhood topology review available with acquired complete road node IDs; full data in combined review archive. Not verified turn-by-turn navigation or building access."
+    },
+    {
+      "id": "corridor-springfield",
+      "name": "Springfield / Franconia · I-95 exit 169",
+      "kind": "regional development district",
+      "district": "Virginia",
+      "cityId": "us-va-fairfax",
+      "source": "corridor-va",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings."
+    },
+    {
+      "id": "corridor-newington",
+      "name": "Newington / Fort Belvoir · I-95 exit 166",
+      "kind": "regional development district",
+      "district": "Virginia",
+      "cityId": "us-va-fairfax",
+      "source": "corridor-va",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings."
+    },
+    {
+      "id": "corridor-lorton",
+      "name": "Lorton · I-95 exit 163",
+      "kind": "regional development district",
+      "district": "Virginia",
+      "cityId": "us-va-fairfax",
+      "source": "corridor-va",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings."
+    },
+    {
+      "id": "corridor-woodbridge",
+      "name": "Woodbridge / Occoquan · I-95 exit 160",
+      "kind": "regional development district",
+      "district": "Virginia",
+      "cityId": "us-va-prince-william",
+      "source": "corridor-va",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings. Source-backed highway geographic review available. Civilian building sample review available. Two independent bounded lane-guided highway samples available in the driving pilot. No continuous regional travel, exit navigation or verified elevation. Neighborhood topology review available with acquired complete road node IDs; full data in combined review archive. Not verified turn-by-turn navigation or building access."
+    },
+    {
+      "id": "corridor-prince-william-parkway",
+      "name": "Prince William Parkway · I-95 exit 158",
+      "kind": "regional development district",
+      "district": "Virginia",
+      "cityId": "us-va-prince-william",
+      "source": "corridor-va",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings. Source-backed highway geographic review available. Two independent bounded lane-guided highway samples available in the driving pilot. No continuous regional travel, exit navigation or verified elevation. Neighborhood topology review available with acquired complete road node IDs; full data in combined review archive. Not verified turn-by-turn navigation or building access."
+    },
+    {
+      "id": "corridor-dale-city",
+      "name": "Dale City / Rippon Landing · I-95 exit 156",
+      "kind": "regional development district",
+      "district": "Virginia",
+      "cityId": "us-va-prince-william",
+      "source": "corridor-va",
+      "statusNote": "Planned highway interchange, commercial properties and residential streets. Approximate community reference only; no walkable geometry or active property listings."
+    },
+    {
+      "id": "corridor-dumfries",
+      "name": "Dumfries / Manassas · I-95 exit 152",
+      "kind": "regional development district",
+      "district": "Virginia",
+      "cityId": "us-va-prince-william",
+      "source": "corridor-va",
+      "statusNote": "Mapped I-95 Exit 152 roadway and ramp geometry available in independent 3D geographic review. Terrain, surface streets, buildings, and sign placements remain pending. Two independent bounded lane-guided highway samples available in the driving pilot. No continuous regional travel, exit navigation or verified elevation."
+    },
+    {
+      "id": "corridor-potomac-mills",
+      "name": "Potomac Mills",
+      "kind": "shopping center",
+      "district": "Woodbridge, Virginia",
+      "cityId": "us-va-prince-william",
+      "source": "potomac-mills",
+      "statusNote": "Mapped Potomac Mills building footprint included in independent 3D property review. Provisional massing only; facade, interior, access and commercial inventory pending. Neighborhood topology review available with acquired complete road node IDs; full data in combined review archive. Not verified turn-by-turn navigation or building access."
+    },
+    {
+      "id": "corridor-bwi-airport",
+      "name": "Baltimore/Washington International Airport",
+      "kind": "airport",
+      "district": "Anne Arundel County, Maryland",
+      "cityId": "us-md-baltimore",
+      "source": "bwi-airport",
+      "statusNote": "Public destination reference; 3D reconstruction and access pending."
+    },
+    {
+      "id": "fort-belvoir",
+      "name": "Fort Belvoir",
+      "kind": "military installation",
+      "district": "Fairfax County",
+      "cityId": "us-va-fairfax",
+      "source": "military-fort-belvoir",
+      "sourceUrl": "https://home.army.mil/belvoir/index.php",
+      "representation": "public-directory-only",
+      "claimEligible": false,
+      "statusNote": "Public installation directory reference only. No restricted facility reconstruction, virtual entry, property claims or real-world access authorization. First community development priority; public National Army Museum exterior study available separately."
+    },
+    {
+      "id": "jbab",
+      "name": "Joint Base Anacostia-Bolling",
+      "kind": "military installation",
+      "district": "Washington, D.C.",
+      "cityId": "us-dc-washington",
+      "source": "military-jbab",
+      "sourceUrl": "https://installations.militaryonesource.mil/view-all",
+      "representation": "public-directory-only",
+      "claimEligible": false,
+      "statusNote": "Public installation directory reference only. No restricted facility reconstruction, virtual entry, property claims or real-world access authorization."
+    },
+    {
+      "id": "jba",
+      "name": "Joint Base Andrews–Naval Air Facility Washington",
+      "kind": "military installation",
+      "district": "Prince George’s County",
+      "cityId": "us-md-prince-georges",
+      "source": "military-jba",
+      "sourceUrl": "https://installations.militaryonesource.mil/view-all",
+      "representation": "public-directory-only",
+      "claimEligible": false,
+      "statusNote": "Public installation directory reference only. No restricted facility reconstruction, virtual entry, property claims or real-world access authorization."
+    },
+    {
+      "id": "fort-meade",
+      "name": "Fort George G. Meade",
+      "kind": "military installation",
+      "district": "Anne Arundel County",
+      "cityId": "us-md-anne-arundel",
+      "source": "military-fort-meade",
+      "sourceUrl": "https://militarycompatibility.maryland.gov/Pages/Military-Installations-in-Maryland/fort-meade-home.aspx",
+      "representation": "public-directory-only",
+      "claimEligible": false,
+      "statusNote": "Public installation directory reference only. No restricted facility reconstruction, virtual entry, property claims or real-world access authorization."
+    },
+    {
+      "id": "jb-myer-henderson",
+      "name": "Joint Base Myer-Henderson Hall",
+      "kind": "military installation",
+      "district": "Arlington",
+      "cityId": "us-va-arlington",
+      "source": "military-jb-myer-henderson",
+      "sourceUrl": "https://jtfncr.mdw.army.mil/",
+      "representation": "public-directory-only",
+      "claimEligible": false,
+      "statusNote": "Public installation directory reference only. No restricted facility reconstruction, virtual entry, property claims or real-world access authorization."
+    },
+    {
+      "id": "fort-mcnair",
+      "name": "Fort Lesley J. McNair (Joint Base Myer-Henderson Hall)",
+      "kind": "military installation",
+      "district": "Washington, D.C.",
+      "cityId": "us-dc-washington",
+      "source": "military-fort-mcnair",
+      "sourceUrl": "https://jtfncr.mdw.army.mil/",
+      "representation": "public-directory-only",
+      "claimEligible": false,
+      "statusNote": "Public installation directory reference only. No restricted facility reconstruction, virtual entry, property claims or real-world access authorization."
+    },
+    {
+      "id": "quantico",
+      "name": "Marine Corps Base Quantico",
+      "kind": "military installation",
+      "district": "Quantico area · beyond initial southern boundary",
+      "cityId": "us-va-prince-william",
+      "source": "military-quantico",
+      "sourceUrl": "https://installations.militaryonesource.mil/view-all",
+      "representation": "public-directory-only",
+      "claimEligible": false,
+      "statusNote": "Public installation directory reference only. No restricted facility reconstruction, virtual entry, property claims or real-world access authorization."
+    },
+    {
+      "id": "washington-navy-yard",
+      "name": "Washington Navy Yard (NSA Washington)",
+      "kind": "military installation",
+      "district": "Washington, D.C.",
+      "cityId": "us-dc-washington",
+      "source": "military-washington-navy-yard",
+      "sourceUrl": "https://ndw.cnic.navy.mil/Installations/NSA-Washington/",
+      "representation": "public-directory-only",
+      "claimEligible": false,
+      "statusNote": "Public installation directory reference only. No restricted facility reconstruction, virtual entry, property claims or real-world access authorization."
+    },
+    {
+      "id": "marine-barracks-washington",
+      "name": "Marine Barracks Washington",
+      "kind": "military installation",
+      "district": "Washington, D.C.",
+      "cityId": "us-dc-washington",
+      "source": "military-marine-barracks-washington",
+      "sourceUrl": "https://www.barracks.marines.mil/",
+      "representation": "public-directory-only",
+      "claimEligible": false,
+      "statusNote": "Public installation directory reference only. No restricted facility reconstruction, virtual entry, property claims or real-world access authorization."
+    },
+    {
+      "id": "nsa-bethesda",
+      "name": "Naval Support Activity Bethesda",
+      "kind": "military installation",
+      "district": "Montgomery County · regional extension",
+      "cityId": "us-md-montgomery",
+      "source": "military-nsa-bethesda",
+      "sourceUrl": "https://ndw.cnic.navy.mil/Bethesda/",
+      "representation": "public-directory-only",
+      "claimEligible": false,
+      "statusNote": "Public installation directory reference only. No restricted facility reconstruction, virtual entry, property claims or real-world access authorization."
+    },
+    {
+      "id": "nsa-annapolis",
+      "name": "Naval Support Activity Annapolis",
+      "kind": "military installation",
+      "district": "Anne Arundel County · regional extension",
+      "cityId": "us-md-anne-arundel",
+      "source": "military-nsa-annapolis",
+      "sourceUrl": "https://ndw.cnic.navy.mil/Installations/NSA-Annapolis/",
+      "representation": "public-directory-only",
+      "claimEligible": false,
+      "statusNote": "Public installation directory reference only. No restricted facility reconstruction, virtual entry, property claims or real-world access authorization."
+    },
+    {
+      "id": "aberdeen-proving-ground",
+      "name": "Aberdeen Proving Ground",
+      "kind": "military installation",
+      "district": "Harford County · beyond initial northern boundary",
+      "cityId": "us-md-harford",
+      "source": "military-aberdeen-proving-ground",
+      "sourceUrl": "https://militarycompatibility.maryland.gov/Pages/Military-Installations-in-Maryland/military-background-in-maryland.aspx",
+      "representation": "public-directory-only",
+      "claimEligible": false,
+      "statusNote": "Public installation directory reference only. No restricted facility reconstruction, virtual entry, property claims or real-world access authorization."
+    },
+    {
+      "id": "fort-detrick",
+      "name": "Fort Detrick",
+      "kind": "military installation",
+      "district": "Frederick County · regional extension",
+      "cityId": "us-md-frederick",
+      "source": "military-fort-detrick",
+      "sourceUrl": "https://installations.militaryonesource.mil/view-all",
+      "representation": "public-directory-only",
+      "claimEligible": false,
+      "statusNote": "Public installation directory reference only. No restricted facility reconstruction, virtual entry, property claims or real-world access authorization."
+    },
+    {
+      "id": "nas-patuxent-river",
+      "name": "Naval Air Station Patuxent River",
+      "kind": "military installation",
+      "district": "St. Mary’s County · regional extension",
+      "cityId": "us-md-st-marys",
+      "source": "military-nas-patuxent-river",
+      "sourceUrl": "https://militarycompatibility.maryland.gov/Pages/Military-Installations-in-Maryland/military-background-in-maryland.aspx",
+      "representation": "public-directory-only",
+      "claimEligible": false,
+      "statusNote": "Public installation directory reference only. No restricted facility reconstruction, virtual entry, property claims or real-world access authorization."
+    },
+    {
+      "id": "national-army-museum",
+      "name": "National Museum of the United States Army",
+      "kind": "public museum",
+      "district": "Fort Belvoir, Virginia",
+      "cityId": "us-va-fairfax",
+      "address": "1775 Liberty Drive, Fort Belvoir, VA",
+      "source": "national-army-museum",
+      "sourceUrl": "https://www.thenmusa.org/visit/",
+      "claimEligible": false,
+      "statusNote": "Standalone walkable original exterior study based on published architectural character; dimensions and grounds provisional. No museum interior or installation access."
+    },
+    {
+      "id": "community-design-lab",
+      "name": "1AGE Community Design Lab",
+      "kind": "original design environment",
+      "district": "Virtual concept · not a real geographic location",
+      "cityId": "us-va-fairfax",
+      "claimEligible": false,
+      "statusNote": "Walkable fictional civilian neighborhood design for reusable housing, recreation, retail and community-center modules. No real base layout, property ownership or inventory."
+    },
+    {
+      "id": "traffic-cinema-lab",
+      "name": "1AGE Traffic & Cinematic Lab",
+      "kind": "original design environment",
+      "district": "Virtual test environments · not real geographic locations",
+      "cityId": "us-dc-washington",
+      "claimEligible": false,
+      "statusNote": "Two independent test scenes: coordinated fictional intersection with simulated production-model vehicles, and a walkable staircase with actual step elevation and first-person slope assistance. Not a real road controller."
+    },
+    {
+      "id": "live-casino-arundel",
+      "name": "Live! Casino & Hotel Maryland",
+      "address": "7002 Arundel Mills Circle, Hanover, Maryland",
+      "cityId": "us-md-anne-arundel",
+      "district": "Arundel Mills · Hanover, Maryland",
+      "kind": "casino landmark",
+      "source": "live-casino-arundel",
+      "statusNote": "Real public venue reference. Separate original 1AGE free-play casino concept with shared games; no operator affiliation, surveyed floor plan, continuous street connection or wagering."
+    },
+    {
+      "id": "horseshoe-baltimore",
+      "name": "Horseshoe Casino Baltimore",
+      "address": "1525 Russell Street, Baltimore, Maryland",
+      "cityId": "us-md-baltimore",
+      "district": "South Baltimore, Maryland",
+      "kind": "casino landmark",
+      "source": "horseshoe-baltimore",
+      "statusNote": "Real public venue reference. Separate original 1AGE free-play casino concept with shared games; no operator affiliation, surveyed floor plan, continuous street connection or wagering."
+    }
+  ],
+  "connections": [
+    {
+      "id": "hq2-walk-to-metro",
+      "from": "hq2-gateway",
+      "to": "anacostia-metro",
+      "mode": "walking",
+      "via": [
+        "Martin Luther King Jr. Avenue SE",
+        "Howard Road SE"
+      ]
+    },
+    {
+      "id": "hq2-walk-to-bridge",
+      "from": "hq2-gateway",
+      "to": "11th-street-bridge",
+      "mode": "walking",
+      "via": [
+        "Martin Luther King Jr. Avenue SE",
+        "11th Street SE"
+      ]
+    },
+    {
+      "id": "hq2-walk-to-river",
+      "from": "11th-street-bridge",
+      "to": "anacostia-park",
+      "mode": "walking",
+      "via": [
+        "Anacostia Drive SE",
+        "Anacostia Riverwalk Trail"
+      ]
+    },
+    {
+      "id": "gallery-place-arena-walk-preview",
+      "from": "gallery-place-street",
+      "to": "capital-one-arena",
+      "mode": "walking",
+      "status": "schematic-preview",
+      "via": [
+        "7th Street NW",
+        "F Street NW"
+      ],
+      "bidirectional": true
+    },
+    {
+      "id": "national-harbor-alexandria-water-taxi",
+      "from": "national-harbor",
+      "to": "old-town-alexandria",
+      "mode": "water-taxi",
+      "status": "planned",
+      "source": "harbor-transport",
+      "bidirectional": true
+    },
+    {
+      "id": "king-street-corridor",
+      "from": "king-street-metro",
+      "to": "old-town-alexandria",
+      "mode": "scene-transition",
+      "status": "schematic-preview",
+      "source": "king-street-trolley",
+      "bidirectional": true
+    },
+    {
+      "id": "wilson-bridge-regional",
+      "from": "jones-point-park",
+      "to": "national-harbor",
+      "via": [
+        "Woodrow Wilson Bridge",
+        "I-95/I-495"
+      ],
+      "mode": "road",
+      "status": "planned",
+      "source": "wilson-bridge",
+      "bidirectional": true
+    }
+  ]
+}

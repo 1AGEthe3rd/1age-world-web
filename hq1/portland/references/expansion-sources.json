@@ -1,0 +1,53 @@
+{
+  "status": "reference-queue-not-surveyed",
+  "reviewedDate": "2026-11-28",
+  "sources": [
+    {
+      "url": "https://www.portland.gov/transportation/pbot-projects/construction/ne-mlk-jr-blvd-safety-and-access-transit-project",
+      "use": "road safety and transit improvements; verify project phase before geometry"
+    },
+    {
+      "url": "https://ventureportland.org/soul-district/",
+      "use": "district extent; founder screenshot reference; obtain geospatial boundary before mapping"
+    },
+    {
+      "url": "https://souldistrictbiz.org/",
+      "use": "business discovery and potential outreach; no partnership"
+    },
+    {
+      "url": "https://portlandraceway.com",
+      "use": "event calendar and seasonal reference"
+    },
+    {
+      "url": "https://portlandraceway.com/?/fan_guide/track_map",
+      "use": "track layout; verify scale and rights before geometry"
+    },
+    {
+      "url": "https://www.thextremexperience.com/tracks/portland-international-raceway",
+      "use": "real-world driving experience reference; no partnership"
+    },
+    {
+      "url": "https://prosperportland.us/wp-content/uploads/2016/07/MLK-Jr-Boulevard-Development-Study.pdf",
+      "use": "historical planning, not present-day construction evidence"
+    },
+    {
+      "reference": "Founder-supplied 2019 TriMet fantasy diagram styled after WMATA",
+      "use": "historical design inspiration only; use current official TriMet GTFS for routes and schedules"
+    }
+  ],
+  "quest": {
+    "contributions": [
+      "venue photo",
+      "seasonal decoration",
+      "schedule correction",
+      "street detail"
+    ],
+    "verificationRequired": true,
+    "rewardsEnabled": false,
+    "tokenIssuanceEnabled": false
+  },
+  "pir": {
+    "neonHolidayConcept": true,
+    "trackGeometryVerified": false
+  }
+}

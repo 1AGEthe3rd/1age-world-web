@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#152a30">
+  <meta name="description" content="Walk Historic Anacostia, the first Washington, D.C. district in 1AGE World.">
+  <title>Historic Anacostia · 1AGE World</title>
+  <link rel="icon" href="../assets/1age-logo.svg">
+  <link rel="stylesheet" href="./hq2.css">
+  <link rel="stylesheet" href="../world/gameplay/world-map.css">
+  <script type="module" src="./hq2.mjs"></script>
+  <link rel="stylesheet" href="./resort-games.css">
+</head>
+<body>
+  <main id="district" aria-label="Walkable Historic Anacostia"></main>
+  <div id="cinema-veil" aria-hidden="true" style="position:fixed;inset:0;background:#111820;opacity:0;pointer-events:none;z-index:5"></div>
+  <header class="hud">
+    <div><span>1AGE WORLD / WASHINGTON, D.C.</span><h1>Historic Anacostia</h1><p id="current-street" hidden></p><p id="signal-note" hidden style="font-size:11px">Mapped signal locations · simulated phases</p></div>
+    <button id="exit-suite" hidden>Return to street</button>
+    <button id="map-button" type="button" aria-haspopup="dialog">Places</button>
+  </header>
+  <button id="world-map-toggle" class="world-map-toggle" type="button" hidden>Map</button>
+  <p id="scene-status" role="status">Loading Historic Anacostia…</p>
+  <div class="foot">
+    <div id="rail-actions" hidden><button id="rail-north" hidden></button> <button id="rail-south" hidden></button> <button id="rail-transfer" hidden></button></div>
+    <button id="nearby" type="button" hidden></button>
+    <div class="attribution"><a style="white-space:normal" id="weather" href="https://www.weather.gov/lwx/" target="_blank" rel="noopener">D.C. weather</a> · <a href="./geography/README.md">DC OCTO</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></div>
+  </div>
+  <dialog id="places" aria-labelledby="places-title">
+    <div class="dialog-head"><h2 id="places-title">Places</h2><button class="close" type="button" aria-label="Close places">×</button></div>
+    <p>Walk with the left stick or WASD. Look with the right stick or drag the street view.</p>
+    <label for="place-search">Find a place</label>
+    <input type="search" id="place-search" placeholder="Name, address, or neighborhood" autocomplete="off">
+    <div id="place-list"></div>
+    <div class="dialog-links"><a href="../catalog.html?city=Washington%2C+D.C.">Space catalog</a><a href="https://1age.world/">Return to World</a></div>
+  </dialog>
+  <dialog id="place" aria-labelledby="place-title">
+    <div class="dialog-head"><h2 id="place-title"></h2><button class="close" type="button" aria-label="Close place details">×</button></div>
+    <div id="place-details"></div>
+  </dialog>
+  <noscript>Enable JavaScript to explore Historic Anacostia. <a href="../catalog.html">Open the Space catalog</a>.</noscript>
+</body>
+</html>

@@ -1,0 +1,70 @@
+name: Geographic staging check
+on:
+  push:
+    branches: [fix/shared-geography]
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: deployment
+      - uses: actions/checkout@v4
+        with:
+          repository: 1AGEthe3rd/1age-space
+          ref: f65896de7448a68f557b48486445d92cbe19599b
+          path: geography
+          lfs: true
+      - run: python3 deployment/scripts/stage-geography.py geography deployment
+      - run: |
+          test -f deployment/hq1/index.html
+          test -f deployment/hq2/index.html
+          test -f deployment/geography-build.json
+          git -C deployment diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geography-manifest
+          path: deployment/geography-build.json
+      - name: Verify staged HTTP routes
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory deployment >/tmp/geography-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8765/hq1/ -o /tmp/hq1.html
+          curl -fsS http://127.0.0.1:8765/hq2/ -o /tmp/hq2.html
+          curl -fsS http://127.0.0.1:8765/world/gameplay/application-context.mjs -o /tmp/context.mjs
+          curl -fsS http://127.0.0.1:8765/geography-build.json -o /tmp/manifest.json
+          node --check /tmp/context.mjs
+          python3 -m json.tool /tmp/manifest.json >/dev/null
+      - name: Verify release integrity and domain
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path('deployment')
+          assert (root/'CNAME').read_text().strip() == '1age.world', 'Custom domain changed'
+          manifest = json.loads((root/'geography-build.json').read_text())
+          assert manifest['source_commit'] == 'f65896de7448a68f557b48486445d92cbe19599b'
+          assert (root/'hq1/index.html').is_file()
+          assert (root/'hq2/index.html').is_file()
+          PY
+      - name: Package staged site
+        run: tar --exclude=.git --exclude=.github -czf staged-site.tar.gz -C deployment .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 1age-world-web-staged-site
+          path: staged-site.tar.gz
+          retention-days: 30
+          if-no-files-found: error
+      - name: Commit validated geography to release candidate
+        run: |
+          cd deployment
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          touch .nojekyll
+          git add -- hq1 hq2 world space assets homes geography-build.json .nojekyll
+          git diff --cached --stat
+          git commit -m "Package validated shared geography for branch deployment"
+          git push origin HEAD:refs/heads/release/geography-20261217

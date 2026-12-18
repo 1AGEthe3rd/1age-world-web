@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HQ1 MLK–MAX corridor review</title><style>body{margin:0;background:#15232a;color:#edf5ed;font:14px system-ui}header{padding:12px}h1{font-size:19px;margin:5px 0}p{margin:6px 0}a{color:#9be5d2}button{padding:8px;background:#29414b;color:white;border:1px solid #71949c;border-radius:5px;margin:3px}label{display:inline-block;margin:5px}#stage{height:68vh;min-height:250px;touch-action:none}canvas{display:block}</style></head><body><header><a href="../">Return to HQ1</a> · <a href="neighborhood-review.html">Neighborhood review</a> · <a href="sidewalk-walk.html">Sidewalk walking review</a> · <a href="max-station-review.html">Individual station models</a> · <a href="terrain-transport-review.html">Regional terrain and vehicles</a><h1>MLK–MAX corridor · source geometry review</h1><p>Station locations, surrounding building footprints, sidewalks, curb ramps and PedPDX planning references. No verified walking route or platform geometry yet.</p><label>Load corridor JSON <input type="file" id="file" accept=".json,application/json"></label><div id="filters"></div><label>Focus station <select id="station"><option value="">Load data first</option></select></label><button id="focus">Focus</button><label>Station scenery <select id="scene"><option value="">Whole corridor</option></select></label><button id="scenery">Show scenery</button><button id="oblique">Oblique / overhead</button><p id="approach-status" role="status"></p><p id="crossing-status" role="status"></p><button id="fit">Fit</button><button id="in">Zoom in</button><button id="out">Zoom out</button><p id="status" role="status">No data loaded.</p><p id="mountains"></p></header><div id="stage"></div><script type="module">
+import * as T from '../../space/shared/three.module.js';
+import {mountainReferences} from '../../world/geography/cascade-peaks.mjs';
+const $=id=>document.getElementById(id),stage=$('stage'),scene=new T.Scene();
+scene.background=new T.Color(0x1d3037);const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));stage.append(renderer.domElement);
+const camera=new T.PerspectiveCamera(50,1,.1,20000),root=new T.Group();scene.add(root);
+const colors={buildings:0xaaa38e,sidewalks:0x8ad2b2,pedestrian:0xdab86c,ramps:0x94b8f4,stations:0xffd64c,crossings:0xf3a5a0,trees:0x6ca56b,approaches:0x83d7ed,stationSidewalks:0x739c98,stationBuildings:0xc0ad92,stationTrees:0x629b64,crosswalkMarkings:0xffffff,crosswalkEvidence:0x6de4c1,crosswalkUnresolved:0xf39979};
+const groups=Object.fromEntries(Object.keys(colors).map(k=>[k,new T.Group()]));Object.values(groups).forEach(g=>root.add(g));
+let target=new T.Vector3(),distance=1000,stations=[],data=null,oblique=false;
+scene.add(new T.HemisphereLight(0xe9f4ff,0x6b6655,2));
+for(const key of Object.keys(colors)){const label=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=true;c.onchange=()=>{groups[key].visible=c.checked;draw()};label.append(c,key);$('filters').append(label);}
+function draw(){camera.position.set(target.x,target.y+distance*(oblique?.72:1),target.z+distance*(oblique?.69:.001));camera.lookAt(target);renderer.render(scene,camera);}
+function fit(){const b=new T.Box3().setFromObject(root);if(!b.isEmpty()){b.getCenter(target);const size=b.getSize(new T.Vector3());distance=Math.max(50,size.z,size.x/Math.max(.2,camera.aspect))*1.3;}draw();}
+function resize(){const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();draw();}
+new ResizeObserver(resize).observe(stage);
+function point(p,y){if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||p.some(n=>Math.abs(n)>10000))throw Error('Invalid point');return new T.Vector3(p[0],y,p[1]);}
+function lines(key,paths,y){const vertices=[];for(const path of paths)for(let i=1;i<path.length;i++)vertices.push(point(path[i-1],y),point(path[i],y));if(vertices.length)groups[key].add(new T.LineSegments(new T.BufferGeometry().setFromPoints(vertices),new T.LineBasicMaterial({color:colors[key]})));}
+function points(key,rows,y){groups[key].add(new T.Points(new T.BufferGeometry().setFromPoints(rows.map(r=>point(r.point,y))),new T.PointsMaterial({color:colors[key],size:key==='stations'?9:3,sizeAttenuation:false})));}
+function disposeGroup(g){while(g.children.length){const c=g.children[0];g.remove(c);c.geometry.dispose();c.material.dispose();}}
+function clear(){for(const g of Object.values(groups))disposeGroup(g);stations=[];data=null;$('station').replaceChildren(new Option('Select a station',''));$('scene').replaceChildren(new Option('Whole corridor',''));$('approach-status').textContent='';$('crossing-status').textContent='';}
+function mountains(coords){$('mountains').textContent=mountainReferences({lon:coords[0],lat:coords[1]}).map(p=>p.name+' '+Math.round(p.bearingDegrees)+'° / '+Math.round(p.distanceMeters/1000)+' km').join(' · ')+' · true bearings, visibility unverified.';}
+function load(d){if(d?.type!=='HQ1MLKMAXPedestrianReview'||![1,2,3].includes(d.version)||d.reviewOnly!==true||d.walkable!==false||d.projection!=='EPSG:32610')throw Error('Incompatible bundle');clear();data=d;
+ for(const key of ['buildings','sidewalks','pedestrian','ramps'])if(!Array.isArray(d.layers?.[key]?.records)||d.layers[key].records.length>20000)throw Error('Invalid layer '+key);
+ for(const key of ['buildings','sidewalks'])lines(key,d.layers[key].records.flatMap(r=>r.polygons.flat()),key==='sidewalks'?.04:.02);
+ lines('pedestrian',d.layers.pedestrian.records.flatMap(r=>r.paths),.06);points('ramps',d.layers.ramps.records,.1);
+ for(const key of ['crossings','trees'])if(d.layers[key])points(key,d.layers[key].records,.15);
+ for(const s of d.scenes??[])$('scene').add(new Option(s.name,s.id));
+ const cr=d.crosswalkReview;
+ if(cr){
+  lines('crosswalkMarkings',cr.records.flatMap(r=>r.paths),.08);
+  lines('crosswalkEvidence',cr.candidates.filter(r=>r.status==='geometry-review-candidate').map(r=>r.path),.15);
+  lines('crosswalkUnresolved',cr.candidates.filter(r=>r.status==='incomplete-evidence').map(r=>r.path),.16);
+  $('crossing-status').textContent=cr.records.length+' painted crossing records · '+d.summary.crossingEvidenceCandidates+' geometry-review candidates · all crossings disabled until verified.';
+ }else $('crossing-status').textContent='No painted crossing layer in this bundle.';
+ stations=d.stations;if(!Array.isArray(stations)||stations.length!==4)throw Error('Expected four station points');points('stations',stations,.2);
+ for(const s of stations)$('station').add(new Option(s.name+' · '+s.direction,s.id));
+ $('status').textContent=Object.entries(d.summary).map(([k,v])=>k+': '+v).join(' · ')+' · Review only';mountains(d.origin);fit();
+}
+$('file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>70e6)throw Error('Review file too large');load(JSON.parse(await f.text()));}catch(err){clear();draw();$('status').textContent=err.message;}};
+$('focus').onclick=()=>{const s=stations.find(s=>s.id===$('station').value);if(!s)return;target.copy(point(s.point,0));distance=160;mountains(s.coordinates);draw();};
+function fillSidewalks(rows){
+ for(const r of rows)for(const poly of r.polygons){
+  const rings=poly.map(ring=>ring.map(p=>{const v=point(p,0);return new T.Vector2(v.x,-v.z);}));
+  const shape=new T.Shape(rings[0]);for(const ring of rings.slice(1))shape.holes.push(new T.Path(ring));
+  const m=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshBasicMaterial({color:colors.stationSidewalks,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=.035;groups.stationSidewalks.add(m);
+ }
+}
+function scenery(){
+ for(const k of ['approaches','stationSidewalks','stationBuildings','stationTrees'])disposeGroup(groups[k]);
+ const s=data?.scenes?.find(s=>s.id===$('scene').value);if(!s){$('approach-status').textContent='Whole corridor · select a station to inspect source surroundings.';fit();return;}
+ const select=(key,ids)=>{const set=new Set(ids);return data.layers[key].records.filter(r=>set.has(r.id));};
+ lines('approaches',select('pedestrian',[...s.approachIds,...s.mlkReferenceIds]).flatMap(r=>r.paths),.18);
+ fillSidewalks(select('sidewalks',s.nearby.sidewalks));
+ lines('stationBuildings',select('buildings',s.nearby.buildings).flatMap(r=>r.polygons.flat()),.045);
+ // Illustrative tree forms only; no measured canopy or height.
+ const forms={'douglas-fir':[10,2.2,true],'western-redcedar':[9,2.1,true],conifer:[8,2,true],'bigleaf-maple':[8,3,false],maple:[7,2.5,false],oak:[8,3,false],prunus:[5,2,false],broadleaf:[6,2.3,false]};
+ for(const t of select('trees',s.nearby.trees)){
+  const [x,z]=t.point,form=forms[t.form];if(!form)continue;
+  const [h,r,conifer]=form,mesh=new T.Mesh(conifer?new T.ConeGeometry(r,h,8):new T.SphereGeometry(1,8,6),new T.MeshStandardMaterial({color:colors.stationTrees,roughness:1}));
+  if(!conifer)mesh.scale.set(r,h*.4,r);mesh.position.set(x,h*.6,z);groups.stationTrees.add(mesh);
+ }
+ target.copy(point(s.center,0));distance=450;oblique=true;draw();
+ const evidence=s.stopEvidence.map(e=>e.stopId+': '+(e.sidewalks.length?Math.round(e.sidewalks[0].distanceMeters)+' m to nearest sidewalk':'no sidewalk within review radius')+', '+(e.crossings.length?Math.round(e.crossings[0].distanceMeters)+' m to mapped crossing':'no crossing within review radius')).join(' · ');
+ $('approach-status').textContent=s.name+' · '+s.reference+' · '+s.nearby.buildings.length+' nearby building footprints · '+s.nearby.trees.length+' inventory trees · '+s.approachIds.length+' named-street planning records. '+evidence+'. Distances are proximity evidence, NOT a walking route. Tree sizes illustrative.';
+}
+$('scenery').onclick=scenery;$('oblique').onclick=()=>{oblique=!oblique;draw();};
+$('fit').onclick=fit;$('in').onclick=()=>{distance=Math.max(10,distance*.7);draw();};$('out').onclick=()=>{distance=Math.min(12000,distance/.7);draw();};
+const c=renderer.domElement;let drag=null;c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!drag)return;const scale=distance/Math.max(1,stage.clientHeight);target.x-=(e.clientX-drag[0])*scale;target.z-=(e.clientY-drag[1])*scale;drag=[e.clientX,e.clientY];draw();};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+resize();
+</script></body></html>
