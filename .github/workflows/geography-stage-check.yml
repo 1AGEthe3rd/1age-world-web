@@ -27,6 +27,17 @@ jobs:
         with:
           name: geography-manifest
           path: deployment/geography-build.json
+      - name: Verify staged HTTP routes
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory deployment >/tmp/geography-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8765/hq1/ -o /tmp/hq1.html
+          curl -fsS http://127.0.0.1:8765/hq2/ -o /tmp/hq2.html
+          curl -fsS http://127.0.0.1:8765/world/gameplay/application-context.mjs -o /tmp/context.mjs
+          curl -fsS http://127.0.0.1:8765/geography-build.json -o /tmp/manifest.json
+          node --check /tmp/context.mjs
+          python3 -m json.tool /tmp/manifest.json >/dev/null
       - name: Package staged site
         run: tar --exclude=.git --exclude=.github -czf staged-site.tar.gz -C deployment .
       - uses: actions/upload-artifact@v4
