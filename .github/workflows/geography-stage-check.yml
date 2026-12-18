@@ -1,0 +1,29 @@
+name: Geographic staging check
+on:
+  push:
+    branches: [fix/shared-geography]
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: deployment
+      - uses: actions/checkout@v4
+        with:
+          repository: 1AGEthe3rd/1age-space
+          ref: a1b3f1e9aad21254b10a875709ecb7a7d678b2f9
+          path: geography
+          lfs: true
+      - run: python3 deployment/scripts/stage-geography.py geography deployment
+      - run: |
+          test -f deployment/hq1/index.html
+          test -f deployment/hq2/index.html
+          test -f deployment/geography-build.json
+          git -C deployment diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geography-manifest
+          path: deployment/geography-build.json
