@@ -1,0 +1,92 @@
+// H003-005A: reproducible candidate from the immutable RC3 runtime.
+// Run from any directory: node geo-development/h003-005/prepare.mjs /absolute/new/preview
+// This stages a preview only; never edits the active release or current.json.
+import {readFileSync,writeFileSync,cpSync,existsSync,realpathSync} from 'node:fs';
+import {resolve,dirname,join,relative,isAbsolute} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
+const release=join(root,'geography/releases/536e25920321ce0fcb7c3d64e01333676c8722b4c06785915e75c5a59a1f24f8');
+const site=join(release,'site');
+const manifest=JSON.parse(readFileSync(join(release,'manifest.json'),'utf8'));
+const hash=b=>createHash('sha256').update(b).digest('hex');
+function verified(path){
+ const bytes=readFileSync(join(site,path));
+ assert.equal(hash(bytes),manifest.files[path],'RC3 checksum mismatch: '+path);
+ return bytes.toString('utf8');
+}
+const changes=[
+  [
+    "else if(params.get('region')==='rose')params.set('region','pdx');",
+    "// Explicit rose region opens the existing regional Portland road inventory."
+  ],
+  [
+    "$(id).classList.toggle('active',region===id);",
+    "$(id).classList.toggle('active',region===id||(id==='pdx'&&rose));"
+  ],
+  [
+    "params.set('region',id);location.search=params",
+    "params.set('region',id==='pdx'?'rose':id);location.search=params"
+  ],
+  [
+    "if(atlas&&!selected){",
+    "if(atlas&&!rose&&!selected){"
+  ],
+  [
+    "if(corridor||(atlas&&!selected)){",
+    "if(corridor||(atlas&&!rose&&!selected)){"
+  ],
+  [
+    "else if(atlas)config.name=config.places[+starts.value].name;",
+    "else if(atlas&&!rose)config.name=config.places[+starts.value].name;"
+  ],
+  [
+    "selected?selected.spawn:atlas?config.places[+starts.value].spawn:",
+    "selected?selected.spawn:rose?[-2,7,.012]:atlas?config.places[+starts.value].spawn:"
+  ],
+  [
+    "if(atlas)$('stats').textContent='Road study · flat terrain';",
+    "if(atlas)$('stats').textContent=rose?'Portland regional roads · flat terrain':'Road study · flat terrain';"
+  ]
+];
+function patch(input,changes){
+ for(const [before,after] of changes){
+  assert.equal(input.split(before).length,2,'Unexpected RC3 patch anchor: '+before);
+  input=input.replace(before,after);
+ }
+ return input;
+}
+const view=patch(verified('geo001/view.mjs'),changes);
+const html=patch(verified('geo001/index.html'),[["<button id=pdx>HQ1 · PDX</button>","<button id=pdx>HQ1 · Portland roads</button>"]]);
+const local=JSON.parse(verified('geo001/data/pdx/index.json'));
+const regional=JSON.parse(verified('geo001/data/rose/index.json'));
+assert.deepEqual(regional.origin,local.origin);
+assert.equal(regional.size,local.size);
+assert.equal(regional.edges,local.edges);
+assert.equal(Object.keys(regional.tiles).length,7250);
+for(const [key,path] of Object.entries(local.tiles))assert.equal(regional.tiles[key],path);
+const spawn=[-2,7];
+const key=Math.floor(spawn[0]/regional.size)+'_'+Math.floor(spawn[1]/regional.size);
+const rows=JSON.parse(verified('geo001/data/rose/'+regional.tiles[key]));
+const mlk=rows.filter(r=>r.name==='NE M L King Blvd');
+assert.ok(mlk.length,'Default spawn tile must contain the real MLK road');
+function distance(p,a,b){
+ const dx=b[0]-a[0],dz=b[1]-a[1];
+ const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz||1)));
+ return Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dz*t);
+}
+const nearest=Math.min(...mlk.flatMap(r=>r.path.slice(1).map((b,i)=>distance(spawn,r.path[i],b))));
+assert.ok(nearest<3,'Default spawn must be near MLK');
+console.log(JSON.stringify({localTiles:Object.keys(local.tiles).length,regionalTiles:Object.keys(regional.tiles).length,roadSegments:regional.stats.edges,spawnDistanceMeters:nearest}));
+if(process.argv[2]==='--check')process.exit(0);
+assert.ok(process.argv[2],'Provide a new preview destination or --check');
+const out=resolve(process.argv[2]);
+assert.ok(!existsSync(out),'Preview destination must not exist');
+const parent=realpathSync(dirname(out));
+const rel=relative(realpathSync(root),join(parent,out.split(/[\\/]/).pop()));
+assert.ok(rel.startsWith('..')&&!isAbsolute(rel),'Stage outside the repository');
+cpSync(site,out,{recursive:true,errorOnExist:true,force:false});
+writeFileSync(join(out,'geo001/view.mjs'),view);
+writeFileSync(join(out,'geo001/index.html'),html);
+console.log('Candidate preview staged at '+out+'; no release channel changed.');
