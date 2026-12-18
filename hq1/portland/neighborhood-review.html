@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HQ1 · Geographic residential review</title><style>body{margin:0;background:#17252b;color:#edf7ef;font:15px system-ui}header{padding:12px 16px}h1{font-size:20px;margin:6px 0}p{margin:5px 0;color:#c9d8da}a{color:#9de7d8}button{font:inherit;padding:8px;margin:4px;background:#30494b;color:white;border:1px solid #709b9d;border-radius:5px}label{display:inline-block;margin:5px 8px 5px 0}#stage{height:63vh;min-height:250px;touch-action:none}canvas{display:block}</style></head><body><header><a href="../">Return to HQ1</a> · <a href="../../homes/">Homes preview</a><h1>HQ1 · Integrated geographic review</h1><p>Load the combined road and building bundle. Flat review datum; unknown heights are outlines and unknown building status is a separate layer. Not drivable.</p><label>Review JSON <input type="file" id="file" accept=".json,application/json"></label><p id="status" role="status">No data loaded.</p><button id="fit">Fit</button><button id="top">Overhead</button><button id="tilt">Oblique</button><button id="left">Rotate left</button><button id="right">Rotate right</button><button id="in">Zoom in</button><button id="out">Zoom out</button><div id="filters"></div><button id="architecture-mode" disabled>Show detailed architecture</button><p id="architecture-status" role="status"></p><label>Named venue <select id="venue"><option value="">Load review data first</option></select></label><button id="focus-venue">Focus footprint</button><p id="venue-status" role="status"></p></header><div id="stage"></div><script type="module">
+import * as T from '../../space/shared/three.module.js';
+const $=id=>document.getElementById(id),stage=$('stage'),status=$('status');
+const scene=new T.Scene();scene.background=new T.Color('#1d3037');scene.add(new T.HemisphereLight('#ffffff','#59665a',2));const sun=new T.DirectionalLight('#fff2d6',2);sun.position.set(120,160,80);scene.add(sun);
+const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));stage.append(renderer.domElement);
+const camera=new T.PerspectiveCamera(50,1,.1,10000),root=new T.Group();scene.add(root);
+const palette={'single-family-category':0xb8cfaa,'multi-family-category':0x6cbfc7,'other-predominant-use':0xbda384,unclassified:0x7b8791};
+const groups=Object.fromEntries([...Object.keys(palette),'status-unverified','roads','streetSurface','curbsShoulders','lineMarkings','sidewalks','ramps','joinPatches','junctionCandidates','venueMarkers','architecture','trees'].map(k=>[k,new T.Group()]));Object.values(groups).forEach(g=>root.add(g));
+for(const [k,color] of Object.entries({...palette,'status-unverified':0x9ba9b4,roads:0x596773,streetSurface:0xe6aa61,curbsShoulders:0xe0d7c8,lineMarkings:0xf4e4a1,sidewalks:0x88bca7,ramps:0xb3a0cf,joinPatches:0x7d8d99,junctionCandidates:0xf2ba68,venueMarkers:0x76d6c8,trees:0x79ad72})){const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=true;check.onchange=()=>{if(architectureMode&&parentKeys.includes(k)){parentVisibility.set(k,check.checked);}else{groups[k].visible=check.checked;}refresh()};label.style.color='#'+color.toString(16);label.append(check,{'single-family-category':'Single-family category','multi-family-category':'Multi-family category','other-predominant-use':'Other use',unclassified:'Unclassified','status-unverified':'Status unverified',roads:'Road strips',streetSurface:'Surface reference',curbsShoulders:'Curbs',lineMarkings:'Markings',sidewalks:'Sidewalk outlines',ramps:'Ramps',joinPatches:'Same-source joins',junctionCandidates:'Endpoint review candidates',venueMarkers:'Named venues',trees:'Inventory trees (illustrative size)'}[k]);$('filters').append(label);}
+let venues=[],architectureMode=false;
+const parentKeys=[...Object.keys(palette),'status-unverified'];
+const parentVisibility=new Map();groups.architecture.visible=false;
+function setArchitectureMode(on){architectureMode=on;groups.architecture.visible=on;for(const key of parentKeys){if(on){parentVisibility.set(key,groups[key].visible);groups[key].visible=false;}else if(parentVisibility.has(key)){groups[key].visible=parentVisibility.get(key);}}$('architecture-mode').textContent=on?'Show generalized buildings':'Show detailed architecture';refresh();}
+let target=new T.Vector3(),distance=200,theta=.5,phi=.75;
+function refresh(){camera.position.set(target.x+distance*Math.sin(phi)*Math.sin(theta),target.y+distance*Math.cos(phi),target.z+distance*Math.sin(phi)*Math.cos(theta));camera.lookAt(target);renderer.render(scene,camera);}
+function fit(){const b=new T.Box3().setFromObject(root);if(!b.isEmpty()){b.getCenter(target);const s=b.getSize(new T.Vector3());distance=Math.max(20,Math.max(s.x,s.z)*1.3/Math.min(1,camera.aspect));}refresh();}
+function resize(){const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();refresh();}
+new ResizeObserver(resize).observe(stage);
+function clear(){for(const group of Object.values(groups)){while(group.children.length){const m=group.children[0];group.remove(m);m.geometry.dispose();m.material.dispose();}}}
+function load(data){
+ if(data?.type!=='HQ1NeighborhoodReview'||![1,2,3,4].includes(data.version)||data.reviewOnly!==true||data.drivable!==false||data.projection!=='EPSG:32610'||!Array.isArray(data.buildings)||data.buildings.length>10000)throw Error('Invalid integrated neighborhood review bundle');
+ setArchitectureMode(false);clear();$('architecture-mode').disabled=true;$('architecture-status').textContent='';venues=[];$('venue').replaceChildren(new Option('Select a named venue',''));$('venue-status').textContent='';
+ for(const b of data.buildings){
+  const group=groups[b.status==='source-existing-or-under-construction'?b.category:'status-unverified'];if(!group||!Array.isArray(b.polygons))throw Error('Unsupported building');
+  const height=b.heightMeters;
+  if(height!==null&&(!Number.isFinite(height)||height<.9||height>152.4))throw Error('Invalid source height');
+  for(const polygon of b.polygons){
+   const rings=polygon.map(r=>r.map(p=>{if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||p.some(n=>Math.abs(n)>5000))throw Error('Invalid metric position');return new T.Vector2(p[0],-p[1]);}));
+   const shape=new T.Shape(rings[0]);for(const ring of rings.slice(1))shape.holes.push(new T.Path(ring));
+   const geo=height===null?new T.ShapeGeometry(shape):new T.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,steps:1});
+   const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:b.status==='source-existing-or-under-construction'?palette[b.category]:0x9ba9b4,side:T.DoubleSide,roughness:.85}));mesh.rotation.x=-Math.PI/2;if(height===null)mesh.position.y=.025;group.add(mesh);
+  }
+ }
+ function line(layer,points,y,color){
+  const geo=new T.BufferGeometry().setFromPoints(points.map(([x,z])=>new T.Vector3(x,y,z)));
+  groups[layer].add(new T.Line(geo,new T.LineBasicMaterial({color})));
+ }
+ for(const road of data.roads)for(const s of road.strips){
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(s.positions,3));geo.setIndex(s.indices);geo.computeVertexNormals();
+  groups.roads.add(new T.Mesh(geo,new T.MeshStandardMaterial({color:0x596773,side:T.DoubleSide})));
+ }
+ const colors={streetSurface:0xe6aa61,curbsShoulders:0xe0d7c8,lineMarkings:0xf4e4a1};
+ for(const r of data.referenceLines)if(Object.hasOwn(colors,r.layer))for(const path of r.paths)line(r.layer,path,.06,colors[r.layer]);
+ for(const s of data.sidewalkRings)for(const p of s.polygons)for(const ring of p)line('sidewalks',ring,.08,0x88bca7);
+ const rampGeo=new T.BufferGeometry().setFromPoints(data.ramps.map(r=>new T.Vector3(r.point[0],.11,r.point[1])));
+ groups.ramps.add(new T.Points(rampGeo,new T.PointsMaterial({color:0xb3a0cf,size:2,sizeAttenuation:false})));
+ for(const patch of data.joinPatches??[]){
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(patch.positions,3));geo.setIndex(patch.indices);geo.computeVertexNormals();
+  groups.joinPatches.add(new T.Mesh(geo,new T.MeshStandardMaterial({color:0x7d8d99,side:T.DoubleSide})));
+ }
+ function markerLayer(layer,items,color,size){
+  if(!items.length)return;const geo=new T.BufferGeometry().setFromPoints(items.map(p=>new T.Vector3(p[0],.25,p[1])));
+  groups[layer].add(new T.Points(geo,new T.PointsMaterial({color,size,sizeAttenuation:false})));
+ }
+ markerLayer('junctionCandidates',(data.junctionCandidates??[]).map(j=>j.point),0xf2ba68,5);
+ venues=data.venues??[];markerLayer('venueMarkers',venues.map(v=>v.focus),0x76d6c8,7);
+ for(const v of venues)$('venue').add(new Option(v.name,v.id));
+ const parts=data.architecture?.parts??[];
+ if(!Array.isArray(parts)||parts.length>15000)throw Error('Invalid architecture layer');
+ const roofColors={flat:0x83b5b1,'multi-level flat':0x97a9c9,pitched:0xc9a885,complex:0xa8a0bf};
+ for(const part of parts){
+  const height=part.heightMeters;
+  if(height!==null&&(!Number.isFinite(height)||height<.9||height>153))throw Error('Invalid architectural source height');
+  for(const polygon of part.polygons){
+   const rings=polygon.map(r=>r.map(p=>{if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||p.some(n=>Math.abs(n)>5000))throw Error('Invalid part metric position');return new T.Vector2(p[0],-p[1]);}));
+   const shape=new T.Shape(rings[0]);for(const ring of rings.slice(1))shape.holes.push(new T.Path(ring));
+   const geo=height===null?new T.ShapeGeometry(shape):new T.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,steps:1});
+   const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:part.status==='status-unverified'?0x9ba9b4:(roofColors[part.roofType]??0x84949c),side:T.DoubleSide,roughness:.85}));mesh.rotation.x=-Math.PI/2;if(height===null)mesh.position.y=.025;groups.architecture.add(mesh);
+  }
+ }
+ $('architecture-mode').disabled=!parts.length;
+ $('architecture-status').textContent=parts.length?parts.length+' source parts · '+(data.summary.architecturePartsWithHeight??0)+' with accepted average roof height. Roof categories shown by color, not actual roof shape. Switch views; partial coverage possible.':'No detailed architecture data in this bundle.';
+ const trees=data.vegetation?.trees??[];
+ if(!Array.isArray(trees)||trees.length>10000)throw Error('Invalid tree inventory layer');
+ const forms={'douglas-fir':[0x345c42,12,2.2,true],'western-redcedar':[0x385c48,10,2.4,true],'bigleaf-maple':[0x72984e,9,3.3,false],prunus:[0x8c9c76,6,2.3,false],maple:[0x689652,8,2.7,false],oak:[0x62894b,9,3.2,false],conifer:[0x3f654b,8,2.1,true],broadleaf:[0x749762,7,2.5,false]};
+ // Deliberately illustrative model size; inventory does not establish tree height.
+ for(const t of trees){
+  if(!Array.isArray(t.point)||t.point.length!==2||!t.point.every(Number.isFinite)||t.point.some(n=>Math.abs(n)>5000))throw Error('Invalid tree position');
+  if(!Object.hasOwn(forms,t.form)){
+   const marker=new T.Mesh(new T.CylinderGeometry(.18,.18,.12,6),new T.MeshBasicMaterial({color:0xa7bd94}));marker.position.set(t.point[0],.1,t.point[1]);groups.trees.add(marker);continue;
+  }
+  const [color,h,r,conifer]=forms[t.form], [x,z]=t.point;
+  const trunk=new T.Mesh(new T.CylinderGeometry(.12,.22,h*.55,7),new T.MeshStandardMaterial({color:0x665445}));trunk.position.set(x,h*.275,z);groups.trees.add(trunk);
+  const crown=new T.Mesh(conifer?new T.ConeGeometry(r,h*.82,9):new T.SphereGeometry(1,9,7),new T.MeshStandardMaterial({color,roughness:1}));
+  if(!conifer)crown.scale.set(r,h*.35,r);crown.position.set(x,conifer?h*.58:h*.66,z);groups.trees.add(crown);
+ }
+ status.textContent=data.buildings.length+' building footprints · '+data.summary.unknownStatus+' status unverified · '+data.summary.withSourceHeight+' source heights · '+data.summary.roadSections+' road sections · '+venues.length+' named venue associations · '+(data.summary.endpointPairCandidates??0)+' endpoint pairs · '+trees.length+' inventory trees. Flat review only; tree heights illustrative.';
+ fit();
+}
+$('file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>50e6)throw Error('File too large');load(JSON.parse(await f.text()));}catch(err){clear();venues=[];$('venue').replaceChildren(new Option('No data loaded',''));$('venue-status').textContent='';refresh();status.textContent='Unable to load: '+err.message;}};
+$('focus-venue').onclick=()=>{const v=venues.find(v=>v.id===$('venue').value);if(!v)return;target.set(v.focus[0],0,v.focus[1]);distance=65;refresh();$('venue-status').textContent=v.name+' · historical GIS building correlation '+v.buildingId+' · not a verified entrance, current tenancy or playable arrival.';};
+$('architecture-mode').onclick=()=>setArchitectureMode(!architectureMode);
+$('fit').onclick=fit;$('top').onclick=()=>{phi=.001;refresh()};$('tilt').onclick=()=>{phi=.75;refresh()};$('left').onclick=()=>{theta-=.3;refresh()};$('right').onclick=()=>{theta+=.3;refresh()};$('in').onclick=()=>{distance=Math.max(5,distance*.75);refresh()};$('out').onclick=()=>{distance=Math.min(7000,distance/.75);refresh()};
+let drag=null;const c=renderer.domElement;c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!drag)return;const s=distance/Math.max(1,stage.clientHeight),dx=(e.clientX-drag[0])*s,dz=(e.clientY-drag[1])*s;target.x-=dx*Math.cos(theta)+dz*Math.sin(theta);target.z+=dx*Math.sin(theta)-dz*Math.cos(theta);drag=[e.clientX,e.clientY];refresh()};c.onlostpointercapture=c.onpointerup=c.onpointercancel=()=>drag=null;
+resize();
+</script></body></html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#091016">
+  <title>Portland HQ1 · 1AGE World</title>
+  <link rel="stylesheet" href="./hq1.css">
+  <script type="importmap">{"imports":{"three":"../space/shared/three.module.js"}}</script>
+  <script type="module" src="./hq1.mjs"></script>
+</head>
+<body>
+  <main id="district" aria-label="Portland HQ1, virtual Soul District"></main>
+  <header>
+    <div><span>1AGE WORLD</span><h1>Portland HQ1</h1><small id="weather" aria-label="Local weather"></small></div>
+    <a href="https://1age.world/">Return to World</a>
+    <button id="nlc-radio" type="button" hidden>Radio</button>
+    <button id="merchant-places" type="button" hidden>Places</button>
+    <button id="mlk-directory" type="button" hidden>MLK Directory</button>
+    <a id="rail-link" href="?rail=yellow">MAX Yellow Line</a>
+  </header>
+  <footer>
+    <p id="guidance" style="display:none" aria-live="polite"></p>
+    <a id="venue-entry" hidden></a>
+  </footer>
+  <noscript>Enable JavaScript to explore Portland HQ1. <a href="https://nonamebesuto.com/">Open the NNB gym directly</a>.</noscript>
+</body>
+</html>
