@@ -27,3 +27,11 @@ jobs:
         with:
           name: geography-manifest
           path: deployment/geography-build.json
+      - name: Package staged site
+        run: tar --exclude=.git --exclude=.github -czf staged-site.tar.gz -C deployment .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 1age-world-web-staged-site
+          path: staged-site.tar.gz
+          retention-days: 7
+          if-no-files-found: error
