@@ -19,7 +19,7 @@ if src == dst or src in dst.parents or dst in src.parents:
 revision = subprocess.check_output(["git", "-C", str(src), "rev-parse", "HEAD"], text=True).strip()
 if subprocess.check_output(["git", "-C", str(src), "status", "--porcelain"], text=True).strip():
     raise SystemExit("Geographic source must be clean")
-roots = ("hq1", "hq2", "world", "space", "assets")
+roots = ("hq1", "hq2", "world", "space", "assets", "homes")
 for root in roots:
     if not (src / root).is_dir():
         raise SystemExit("Missing geographic dependency: " + root)
