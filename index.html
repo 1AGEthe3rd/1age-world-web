@@ -115,7 +115,13 @@ body {
 #status-progress { position: static; max-width: 300px; width: 85%; height: 8px; margin: 12px auto; accent-color: #1bfd9c; }
 #status-notice { margin: 12px 0; max-width: 36rem; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
-		</style>
+		
+html[data-app-intro] #oneage-earth-canvas { display:none!important; }
+html[data-app-intro] #world-intro h1 { color:var(--intro-accent); margin:12px 0 0; }
+html[data-app-intro] #status-progress { accent-color:var(--intro-accent); }
+html[data-app-intro] #intro-phase { color:white; }
+html[data-app-intro] #status-progress::-webkit-progress-value { background:var(--intro-accent); }
+</style>
 		<!-- Godot writes a blob URL here. Keep the actual tab icon independent. -->
         <link id="-gd-engine-icon">
         <link rel="icon" type="image/png" sizes="180x180" href="/favicon-brand.png?v=world1">
@@ -177,6 +183,20 @@ body {
         }());
         </script>
         <script>
+
+        const introApps = {page:'#55B8FF',space:'#FFFFFF',games:'#FFBB55',quest:'#C18BFF',work:'#55B8FF',forum:'#E2FFDC',shop:'#FFBB55',exchange:'#50E3D4',cash:'#1BFD9C',design:'#C18BFF'};
+        const introParams = new URLSearchParams(location.search);
+        const introHost = location.hostname.match(/^1age\\.([a-z]+)$/)?.[1];
+        const introSlug = (introParams.get('destination') || introParams.get('app') || introHost || '').toLowerCase();
+        const brandedIntro = Object.hasOwn(introApps,introSlug);
+        if(brandedIntro){
+          document.documentElement.dataset.appIntro=introSlug;
+          document.documentElement.style.setProperty('--intro-accent',introApps[introSlug]);
+          document.querySelector('#world-intro h1').textContent=introSlug.toUpperCase();
+          document.querySelector('#world-intro img').src='https://1age.com/assets/1age-logo.svg';
+          document.getElementById('intro-phase').textContent='0%';
+          document.getElementById('world-intro').append(document.getElementById('status-progress'),document.getElementById('intro-phase'));
+        }
         // Godot writes the project name to the tab during startup.
         new MutationObserver(() => {
             if (document.title !== 'World') document.title = 'World';
@@ -185,7 +205,7 @@ body {
         retry.onclick = () => location.reload();
         (function () {
     const canvas = document.getElementById("oneage-earth-canvas");
-    if (!canvas) return;
+    if (!canvas || brandedIntro) return;
 
     const context = canvas.getContext("2d");
     if (!context) return;
@@ -338,7 +358,7 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
-        document.getElementById('intro-phase').textContent = mode === 'notice' ? 'World could not load.' : '1AGE World is loading…';
+        document.getElementById('intro-phase').textContent = mode === 'notice' ? 'World could not load.' : brandedIntro ? '0%' : '1AGE World is loading…';
 		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
@@ -392,6 +412,7 @@ const engine = new Engine(GODOT_CONFIG);
 					statusProgress.max = total;
 					statusProgress.value = current;
 					const percent = Math.min(100, Math.floor(100 * current / total));
+                        if(brandedIntro){statusProgress.value=Math.min(current,total*.99);document.getElementById('intro-phase').textContent=Math.min(99,percent)+'%';return;}
 					document.getElementById('intro-phase').textContent = percent === 100
 						? 'Starting World…' : '1AGE World is loading… ' + percent + '%';
 				} else {
@@ -401,6 +422,7 @@ const engine = new Engine(GODOT_CONFIG);
 			},
 		});
         }).then(() => {
+            if(brandedIntro){statusProgress.max=100;statusProgress.value=100;document.getElementById('intro-phase').textContent='100%';}
 			setStatusMode('hidden');
 		}, displayFailureNotice);
 	}
