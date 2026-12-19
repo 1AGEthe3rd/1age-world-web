@@ -88,6 +88,16 @@ const places=patch(verified('geo001/places.mjs'),[
   "text(card,'p',r.status);\n  const venuePaths={'hq1-northleftchef':{app:'nlc',url:'https://northleftchef.com/'},'hq1-nnb-gym':{app:'nnb',url:'https://nonamebesuto.com/suite-2021-space.html'}};\n  const venue=Object.hasOwn(venuePaths,r.id)?venuePaths[r.id]:null;\n  if(venue&&active?.id===r.id){\n   const entry=text(card,'a','Enter '+r.name+' · virtual venue');\n   const target=new URL(venue.url);\n   entry.href=target.href;\n   if(app===venue.app&&location.origin===target.origin&&window.parent!==window){entry.target='_self'}else{entry.target='_blank';entry.rel='noopener noreferrer'}\n   text(card,'small','Application entrance link; physical doorway not surveyed.');\n  }"
  ]
 ]);
+const placesModule=patch(verified('geo001/places.mjs'),[[
+ "  text(card,'p',r.status);",
+ `  text(card,'p',r.status);
+  const venueLinks={'hq1-northleftchef':'https://northleftchef.com/','hq1-nnb-gym':'https://nonamebesuto.com/suite-2021-space.html'};
+  if(Object.hasOwn(venueLinks,r.id)){
+   const link=text(card,'a','Open virtual venue');
+   link.href=venueLinks[r.id];link.target='_blank';link.rel='noopener noreferrer';
+   text(card,'small','Opens the existing application separately. Street arrival is not a physical doorway.');
+  }`
+]]);
 const local=JSON.parse(verified('geo001/data/pdx/index.json'));
 const regional=JSON.parse(verified('geo001/data/rose/index.json'));
 assert.deepEqual(regional.origin,local.origin);
@@ -134,5 +144,6 @@ writeFileSync(join(out,'geo001/view.mjs'),view);
 writeFileSync(join(out,'geo001/index.html'),html);
 writeFileSync(join(out,'geo001/mlk-portland.json'),JSON.stringify(route));
 writeFileSync(join(out,'geo001/places.json'),JSON.stringify(directory));
+writeFileSync(join(out,'geo001/places.mjs'),placesModule);
 writeFileSync(join(out,'geo001/places.mjs'),places);
 console.log('Candidate preview staged at '+out+'; no release channel changed.');
