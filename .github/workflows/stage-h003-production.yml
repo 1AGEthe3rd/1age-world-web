@@ -1,0 +1,66 @@
+name: Stage H003-005J production geography
+on:
+  push:
+    branches: [release/h003-005j-production-20261218]
+    paths: ['.github/workflows/stage-h003-production.yml']
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: 1AGEthe3rd/1age-world-web
+          ref: 33f46dbaf06f109d1972fbfde489ec21c20bd35c
+          path: h003-source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Stage exact tested candidate
+        run: |
+          set -euo pipefail
+          node h003-source/geo-development/h003-005/prepare.mjs "$RUNNER_TEMP/h003-candidate"
+          node --check "$RUNNER_TEMP/h003-candidate/geo001/view.mjs"
+          node --check "$RUNNER_TEMP/h003-candidate/geo001/places.mjs"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, shutil
+          root=pathlib.Path('geography')
+          old='536e25920321ce0fcb7c3d64e01333676c8722b4c06785915e75c5a59a1f24f8'
+          source='33f46dbaf06f109d1972fbfde489ec21c20bd35c'
+          state=json.loads((root/'current.json').read_text())
+          assert state['active']==old
+          original=json.loads((root/'releases'/old/'manifest.json').read_text())
+          candidate=pathlib.Path(os.environ['RUNNER_TEMP'])/'h003-candidate'
+          def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          files={p.relative_to(candidate).as_posix():digest(p) for p in sorted(candidate.rglob('*')) if p.is_file()}
+          changed={k for k in files if files[k]!=original['files'].get(k)}
+          assert changed=={'geo001/view.mjs','geo001/index.html','geo001/mlk-portland.json','geo001/places.json','geo001/places.mjs'},changed
+          assert set(original['files'])<=set(files)
+          route=json.loads((candidate/'geo001/mlk-portland.json').read_text())
+          assert 3300<route['length']<3500
+          assert len(route['sourceRoadIds'])==48
+          manifest={'files':files,'schema':1,'source':source,'version':'h003.005j'}
+          raw=(json.dumps(manifest,sort_keys=True,separators=(',',':'))+'\n').encode()
+          release=hashlib.sha256(raw).hexdigest()
+          target=root/'releases'/release
+          assert not target.exists()
+          target.mkdir()
+          (target/'manifest.json').write_bytes(raw)
+          shutil.move(str(candidate),str(target/'site'))
+          state.update(active=release,previous=old,source=source,version='h003.005j')
+          (root/'current.json').write_text(json.dumps(state,sort_keys=True,separators=(',',':'))+'\n')
+          print('H003_RELEASE='+release)
+          PY
+          rm -rf h003-source
+          bytes=$(du -sb --exclude=.git . | cut -f1)
+          test "$bytes" -lt 950000000
+          git add geography/current.json geography/releases
+          git diff --cached --quiet && exit 1
+          git config user.name '1AGE release automation'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm 'Stage tested H003-005J geography with immutable RC3 rollback'
+          git push origin HEAD:refs/heads/release/h003-005j-production-20261218
