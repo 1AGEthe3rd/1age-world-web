@@ -187,7 +187,7 @@ html[data-app-intro] #status-progress::-webkit-progress-value { background:var(-
         const introApps = {page:'#55B8FF',space:'#FFFFFF',games:'#FFBB55',quest:'#C18BFF',work:'#55B8FF',forum:'#E2FFDC',shop:'#FFBB55',exchange:'#50E3D4',cash:'#1BFD9C',design:'#C18BFF'};
         const introParams = new URLSearchParams(location.search);
         const introHost = location.hostname.match(/^1age\\.([a-z]+)$/)?.[1];
-        const introSlug = (introParams.get('destination') || introParams.get('app') || introHost || '').toLowerCase();
+        const introSlug = (introParams.get('entry') || introParams.get('destination') || introParams.get('app') || introHost || '').toLowerCase();
         const brandedIntro = Object.hasOwn(introApps,introSlug);
         if(brandedIntro){
           document.documentElement.dataset.appIntro=introSlug;
