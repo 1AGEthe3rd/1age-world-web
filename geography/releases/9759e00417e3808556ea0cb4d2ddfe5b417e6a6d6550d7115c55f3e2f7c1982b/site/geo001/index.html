@@ -1,0 +1,58 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1AGE World · Street Explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10212a;color:#fff;font:14px system-ui;overflow:hidden;user-select:none}
+#district,#district>canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none}
+header,footer,aside,#controls{position:fixed;display:flex;align-items:center;gap:10px;z-index:1}
+header{left:22px;right:22px;top:20px;justify-content:space-between;align-items:flex-start}
+section,nav,button,aside{background:#0c1920ed;border:1px solid #ffffff33;border-radius:13px;color:white;box-shadow:0 4px 20px #14212d20}
+section{padding:14px 19px;max-width:60vw}h1{margin:5px 0;font-size:clamp(18px,2.3vw,29px);line-height:1.12;letter-spacing:-.04em}
+small,b{font:700 11px ui-monospace,monospace;letter-spacing:.11em;color:#80f5c2}span{color:#c6d3da;font-size:13px}
+nav{display:flex;padding:4px}button{cursor:pointer;font:600 14px system-ui;padding:12px 16px;touch-action:none}
+nav button{background:none;border:0;box-shadow:none;border-radius:9px}button:hover{background:#374955}button.active{background:#91f5c8;color:#102620}
+aside{bottom:45px;right:22px;flex-direction:column;padding:10px;gap:5px}#map{width:180px;height:166px}
+footer{bottom:46px;left:22px;flex-wrap:wrap;max-width:calc(100% - 260px)}footer span{background:#0c1920d9;padding:10px;border-radius:9px}
+#credit{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#08141ded;padding:6px;font-size:11px;color:#d1dce3}a{color:#98eccc}
+#controls{bottom:53px;left:12px;display:none}#controls button{font-size:19px;padding:12px 15px}
+@media(max-width:760px),(pointer:coarse){header{inset:9px 9px auto;gap:5px}section{padding:10px;max-width:65vw}nav{flex-direction:column}nav button{padding:10px}small,b{font-size:9px}#map{width:108px;height:100px}aside{right:10px;bottom:120px;padding:5px}aside span{font-size:10px}footer{left:10px;bottom:123px;max-width:55vw;gap:4px}footer span{display:none}footer button{padding:10px 9px}#controls{display:flex;gap:6px}#credit{font-size:10px}}
+@media(max-height:480px){aside{bottom:45px}#controls{bottom:34px}footer{bottom:35px;left:265px}#credit{padding:3px}}
+@media(max-height:480px) and (max-width:740px){aside{bottom:93px}footer{max-width:calc(100% - 268px);bottom:35px;left:252px}footer button{font-size:12px;padding:10px 7px}}
+#starts{margin-top:8px;max-width:100%;padding:8px;border:1px solid #82daba66;border-radius:7px;background:#132933;color:#91f5c8;font:600 14px system-ui}#starts:not([hidden]){display:block}@media(max-width:760px){nav button{padding:8px}section{max-width:60vw}#starts{font-size:12px}}
+#rate{color:#97f5ce}#rate.active{color:#102620}
+@media(max-height:480px) and (max-width:740px){footer{left:10px;bottom:100px;max-width:calc(100% - 160px)}aside{bottom:40px}#controls{bottom:40px}#credit{font-size:9px}}
+dialog{background:#102933;color:white;border:1px solid #91f5c8;border-radius:16px;max-width:min(430px,80vw);line-height:1.6}dialog select{display:block;width:100%;padding:10px;margin:8px 0}dialog::backdrop{background:#071725aa}@media(max-width:960px){nav{display:grid;grid-template-columns:auto auto}nav button{padding:8px 6px;font-size:12px}section{max-width:54vw}}#locations{width:420px;max-height:82dvh;padding:20px;line-height:1.4}#locations::backdrop{background:#061520ac}#locations h2{margin:4px 0 12px}#locations input:not([type=checkbox]){width:100%;padding:10px;border-radius:8px;border:none;margin:6px 0}#locations select{border-radius:8px}#details a{display:inline-block;margin:0 14px 14px 0}#close-places{float:right}#media>*{max-width:100%;max-height:220px;margin-top:10px}summary{cursor:pointer;color:#91f5c8;font-weight:700;padding:13px 0}#message{color:#ffc986}#directory{color:#97f5c8}#locations button{margin:4px 0}#locations p{margin:9px 0}#locations{overscroll-behavior:contain}
+</style>
+<dialog id="locations" aria-label="Location directory">
+ <button id="close-places">Close</button><h2>Places</h2>
+ <button id="schools">Load regional schools</button><p id="matches"></p><input type="search" id="lookup" placeholder="Search by name, HBCU or address" aria-label="Search places">
+ <select id="locations-list" aria-label="Location"></select>
+ <div id="details"></div>
+ <button id="visit" class="active">Visit in 3D</button>
+ <div id="media"></div>
+ <details id="studio"><summary>Studio tools</summary>
+  <p>Attach one private file to this location in this browser. Saving replaces its previous file. Nothing is published.</p>
+  <select id="kind" aria-label="Media type"><option>Exterior</option><option>Authorized interior</option><option>Panorama</option><option>360° reference</option><option>Promotional media</option></select>
+  <input id="asset" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm">
+  <input id="creditline" placeholder="Rights holder and attribution" maxlength="180" aria-label="Rights holder and attribution">
+  <label><input type="checkbox" id="permission"> I have permission to use this file here.</label>
+  <button id="save-media">Save locally</button>
+  <hr><strong>Service proposal</strong>
+  <select id="service" aria-label="Service"><option>Location photography</option><option>Virtual storefront</option><option>Commercial visualization</option><option>Promotional display</option><option>Media package</option></select>
+  <button id="export-brief">Download draft</button>
+  <hr><strong>Request a location update</strong>
+  <p>Download for studio review. This grants no access and sends nothing. Use public evidence only.</p>
+  <select id="change" aria-label="Requested change"><option>Business information</option><option>Owner claim</option><option>Vacancy</option><option>Storefront</option><option>Authorized interior</option><option>Hiring</option><option>Education</option></select>
+  <input id="caption" placeholder="Proposed public description" maxlength="180" aria-label="Proposed public description">
+  <input id="evidence" type="url" placeholder="https://… public source" aria-label="Public source">
+  <button id="request-update">Download review request</button>
+ </details>
+ <div id="message" role="status"></div>
+</dialog>
+<dialog id=rail><button>Close</button><h2>Metro route planner</h2>Mapped rail service · no live schedules<select aria-label="From"></select><select aria-label="To"></select><p></p></dialog><script type=module src="./metro-panel.mjs"></script><div id=district></div>
+<header><section><small>1AGE WORLD　 /　 GEO 010</small><h1 id=place>Loading streets…</h1><span id=road>Reading local tiles</span><select hidden id=starts aria-label="Start on route"><option value="0">Alexandria · start</option><option value="6">Maryland ramps</option><option value="20">I-295 North</option><option value="22">DC boundary</option><option value="52">Anacostia exit</option><option value="54">MLK Avenue</option></select></section>
+<nav><button id="directory">Places</button><button id=atlas>Roads</button><button id=planner>Metro</button><button id=corridor>DMV</button><button id=dc>HQ2 · DC</button><button id=bridge>I-495</button><button id=pdx>HQ1 · Portland roads</button></nav></header>
+<aside><canvas id=map width=360 height=332></canvas><b id=coords></b><span id=stats></span></aside>
+<footer><button id=mode>Drive</button><button id=tour hidden>MLK tour</button><button id=rate hidden>1×</button><button id=reset>Reset</button><span>WASD move　·　Drag to look　·　Shift run</span></footer>
+<div id=controls><button data-k=a aria-label="Turn left">↶</button><button data-k=w aria-label="Forward">↑</button><button data-k=s aria-label="Reverse">↓</button><button data-k=d aria-label="Turn right">↷</button></div>
+<div id=credit>U.S. Census Bureau TIGER/Line 2025 · USGS 3DEP · <a href="./sources.html" target="_blank">DC OCTO / sources</a> · © OpenStreetMap contributors · estimated grades</div>
+<script type=module src="./view.mjs"></script></html>
