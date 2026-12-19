@@ -18,7 +18,7 @@ export function venueRecords(anchors,route,project,index){
    if(!best||d<best.d)best={px,pz,d,i,t};
   }
   assert.ok(best&&best.d<80,'MLK route too far from '+a.id);
-  assert.ok(best.i>1&&best.i<route.path.length-1,'Arrival at corridor limit');
+  assert.ok(!(best.i===1&&best.t===0)&&!(best.i===route.path.length-1&&best.t===1),'Arrival clamped to corridor endpoint: '+a.id);
   assert.ok(index.tiles[Math.floor(best.px/index.size)+'_'+Math.floor(best.pz/index.size)],'Missing arrival tile');
   return {id:a.id,...venues[a.id],kind:'virtual venue',region:'rose',address:a.address+', Portland, Oregon, USA',coords:[a.longitude,a.latitude],addressId:a.addressId,buildingCandidate:a.buildingId,source:a.source,vintage:a.verifiedAt.slice(0,10),status:'Virtual venue at City address reference. Street arrival only; doorway, physical occupancy and ownership unverified.',spawn:[best.px,best.pz,Math.atan2(x-best.px,best.pz-z)],offset:Math.round(best.d)};
  });
