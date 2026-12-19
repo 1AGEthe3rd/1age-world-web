@@ -1,0 +1,35 @@
+name: Public Military Directory Tests
+
+on:
+  pull_request:
+    paths:
+      - "world/military-installations.mjs"
+      - "world/ntad-military-importer.mjs"
+      - "world/mirta-military-importer.mjs"
+      - "world/military-source-reconciliation.mjs"
+      - "tests/military-installations.test.mjs"
+      - "tests/ntad-military-importer.test.mjs"
+      - "tests/mirta-military-importer.test.mjs"
+      - "tests/military-source-reconciliation.test.mjs"
+      - ".github/workflows/military-installations-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run military directory tests
+        run: >-
+          node --test
+          tests/military-installations.test.mjs
+          tests/ntad-military-importer.test.mjs
+          tests/mirta-military-importer.test.mjs
+          tests/military-source-reconciliation.test.mjs
