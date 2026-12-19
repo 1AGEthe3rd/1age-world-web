@@ -1,0 +1,66 @@
+name: Verify public production H003
+on:
+  push:
+    branches: [verify/h003-public-20261218]
+    paths: ['.github/workflows/verify-h003-public.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check production HTTP and release manifests
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const digest='9759e00417e3808556ea0cb4d2ddfe5b417e6a6d6550d7115c55f3e2f7c1982b';
+          const checks=[['https://1age.world','world','/'],['https://northleftchef.com','nlc','/'],['https://nonamebesuto.com','nnb','/suite-2021-space.html']];
+          async function get(url){const r=await fetch(url,{signal:AbortSignal.timeout(25000),cache:'no-store'});console.log(r.status,url);assert.ok(r.ok,url);return r}
+          for(const [origin,app,entry] of checks){
+            await get(origin+entry);
+            const state=await (await get(origin+'/geography/current.json')).json();
+            assert.equal(state.active,digest);assert.equal(state.version,'h003.005j');
+            await get(origin+'/geography/'+app+'/?region=rose');
+            const root=origin+'/geography/releases/'+digest+'/';
+            const m=await (await get(root+'manifest.json')).json();assert.equal(m.version,'h003.005j');
+            const route=await (await get(root+'site/geo001/mlk-portland.json')).json();assert.ok(route.length>3300);
+            await get(root+'site/geo001/view.mjs');await get(root+'site/geo001/places.mjs');
+          }
+          await get('https://1agethe3rd.com/');
+          console.log('PUBLIC_H003_MANIFESTS_PASS');
+          JS
+      - name: Browser test Portland and both venue entrances
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const b=await chromium.launch({args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try{
+            const p=await b.newPage({viewport:{width:1000,height:720}});
+            const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log('PAGE_ERROR',e.message)});
+            for(const [host,app] of [['1age.world','world'],['northleftchef.com','nlc'],['nonamebesuto.com','nnb']]){
+              await p.goto('https://'+host+'/geography/'+app+'/?region=rose');
+              await p.waitForSelector('body[data-app]',{state:'attached',timeout:60000});
+              await p.locator('#district canvas').waitFor({state:'visible',timeout:30000});
+              await p.waitForFunction(()=>document.querySelector('#stats').textContent.includes('Portland regional roads'));
+              console.log('PORTLAND_BROWSER_PASS',host);
+            }
+            for(const [id,target] of [['hq1-northleftchef','https://northleftchef.com/'],['hq1-nnb-gym','https://nonamebesuto.com/suite-2021-space.html']]){
+              await p.goto('https://1age.world/geography/world/?region=rose&place='+id);
+              await p.waitForSelector('body[data-app]',{state:'attached',timeout:60000});
+              await p.locator('#district canvas').waitFor({state:'visible',timeout:30000});
+              await p.locator('#directory').click();
+              const link=p.locator('#details a').filter({hasText:'Enter '});
+              await link.waitFor({state:'visible'});
+              assert.equal(await link.getAttribute('href'),target);
+              console.log('VENUE_LINK_PASS',id);
+            }
+            assert.deepEqual(errors,[]);
+          }finally{await b.close()}
+          JS
