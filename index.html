@@ -211,9 +211,13 @@ html[data-app-intro] #status-progress::-webkit-progress-value { background:var(-
           document.getElementById('intro-phase').textContent='0%';
           document.getElementById('world-intro').append(document.getElementById('status-progress'),document.getElementById('intro-phase'));
         }
-        // Godot writes the project name to the tab during startup.
+        // Keep the entry's public title when Godot writes its project name.
+        const entryTitle = brandedIntro
+            ? '1AGE ' + introSlug[0].toUpperCase() + introSlug.slice(1) + ' — 1AGE World'
+            : document.title;
+        document.title = entryTitle;
         new MutationObserver(() => {
-            if (document.title !== 'World') document.title = 'World';
+            if (document.title !== entryTitle) document.title = entryTitle;
         }).observe(document.querySelector('title'), {childList: true, subtree: true, characterData: true});
         const retry = document.getElementById('intro-retry');
         retry.onclick = () => location.reload();
