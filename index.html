@@ -336,7 +336,18 @@ html[data-app-intro] #status-progress::-webkit-progress-value { background:var(-
     image.src = "https://1age.world/world-surface.png";
         }());
         </script>
-        <script src="index.js"></script>
+        <script>
+if (['exchange','cash'].includes(new URLSearchParams(location.search).get('entry'))) {
+  addEventListener('oneage-player-rendered',()=>{
+    const station=document.createElement('script');
+    station.src='https://1age.exchange/pillar.js?v=exchange-001';
+    station.crossOrigin='anonymous';
+    station.integrity='sha384-08mZ6S28dxr+4PfciPxwk/QAmKNCExeagN5+6c8G1XWjAg1ulyEJHHtb/8mEaFiO';
+    document.head.append(station);
+  },{once:true});
+}
+</script>
+<script src="index.js"></script>
 		<script>
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-1c3591a539480cf6.pck":34205532},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-1c3591a539480cf6.pck"};
 const GODOT_THREADS_ENABLED = false;
