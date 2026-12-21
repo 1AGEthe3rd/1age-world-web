@@ -116,6 +116,13 @@ body {
 #status-notice { margin: 12px 0; max-width: 36rem; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 		
+html[data-app-intro=homes] #world-intro img {width:min(22vh,108px);aspect-ratio:1}
+html[data-app-intro=homes] #world-intro h1 {letter-spacing:-.025em}
+html[data-app-intro=homes] #intro-retry {background:#ff8059}
+@media(prefers-reduced-motion:no-preference){
+ html[data-app-intro=homes] #world-intro img {animation:homes-pulse 1.6s ease-in-out infinite alternate}
+ @keyframes homes-pulse {to{transform:translateY(-5px);filter:drop-shadow(0 0 12px #ff805978)}}
+}
 html[data-app-intro] #oneage-earth-canvas { display:none!important; }
 html[data-app-intro] #world-intro h1 { color:var(--intro-accent); margin:12px 0 0; }
 html[data-app-intro] #status-progress { accent-color:var(--intro-accent); }
@@ -127,7 +134,7 @@ html[data-app-intro] #status-progress::-webkit-progress-value { background:var(-
         <link rel="icon" type="image/png" sizes="180x180" href="/favicon-brand.png?v=world1">
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=world1">
 
-	<meta name="1age-build" content="2014a032bf46dee4">
+	<meta name="1age-build" content="e1ef03a9477a6fbe">
 <meta name="description" content="1AGE World is an open-world metaverse connecting the digital and physical worlds within a unified global economy.">
 <meta property="og:description" content="1AGE World is an open-world metaverse connecting the digital and physical worlds within a unified global economy.">
 <meta property="og:title" content="1AGE World — Open-World Metaverse">
@@ -198,21 +205,30 @@ html[data-app-intro] #status-progress::-webkit-progress-value { background:var(-
         </script>
         <script>
 
-        const introApps = {page:'#55B8FF',space:'#FFFFFF',games:'#FFBB55',quest:'#C18BFF',work:'#7385FF',forum:'#B8FF65',shop:'#FF557E',exchange:'#50E3D4',cash:'#1BFD9C',design:'#C18BFF'};
+        const introApps = {homes:'#FF8059',page:'#55B8FF',space:'#FFFFFF',games:'#FFBB55',quest:'#C18BFF',work:'#7385FF',forum:'#B8FF65',shop:'#FF557E',exchange:'#50E3D4',cash:'#1BFD9C',design:'#C18BFF'};
         const introParams = new URLSearchParams(location.search);
         const introHost = location.hostname.match(/^1age\\.([a-z]+)$/)?.[1];
         const introSlug = (introParams.get('entry') || introParams.get('destination') || introParams.get('app') || introHost || '').toLowerCase();
+        const isHomes = introSlug === 'homes';
+        const homesReady = isHomes && new Promise(resolve => addEventListener('oneage-player-rendered', resolve, {once:true}));
+        if(isHomes){
+          document.querySelector('link[rel=icon]').href='/homes.svg';
+          document.querySelector('link[rel=icon]').type='image/svg+xml';
+          document.querySelector('link[rel=canonical]').href='https://1age.world/homes/lobby/';
+          document.querySelector('meta[name=description]').content='1AGE.Homes — Residential Properties';
+          document.getElementById('status-progress').setAttribute('aria-label','1AGE.Homes loading progress');
+        }
         const brandedIntro = Object.hasOwn(introApps,introSlug);
         if(brandedIntro){
           document.documentElement.dataset.appIntro=introSlug;
           document.documentElement.style.setProperty('--intro-accent',introApps[introSlug]);
-          document.querySelector('#world-intro h1').textContent=introSlug.toUpperCase();
-          document.querySelector('#world-intro img').src='https://1age.com/assets/1age-logo.svg';
+          document.querySelector('#world-intro h1').textContent=isHomes?'1AGE.Homes':introSlug.toUpperCase();
+          document.querySelector('#world-intro img').src=isHomes?'/homes.svg':'https://1age.com/assets/1age-logo.svg';
           document.getElementById('intro-phase').textContent='0%';
           document.getElementById('world-intro').append(document.getElementById('status-progress'),document.getElementById('intro-phase'));
         }
         // Keep the entry's public title when Godot writes its project name.
-        const entryTitle = brandedIntro
+        const entryTitle = isHomes ? "1AGE.Homes — Residential Properties" : brandedIntro
             ? '1AGE ' + introSlug[0].toUpperCase() + introSlug.slice(1) + ' — 1AGE World'
             : document.title;
         document.title = entryTitle;
@@ -349,7 +365,7 @@ if (['exchange','cash'].includes(new URLSearchParams(location.search).get('entry
 </script>
 <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-2014a032bf46dee4.pck":34210616},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-2014a032bf46dee4.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-e1ef03a9477a6fbe.pck":34216304},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-e1ef03a9477a6fbe.pck"};
 const GODOT_THREADS_ENABLED = false;
 if (typeof Engine !== 'function') {
     document.getElementById('intro-phase').textContent = 'World could not load.';
@@ -450,7 +466,8 @@ const engine = new Engine(GODOT_CONFIG);
 				}
 			},
 		});
-        }).then(() => {
+        }).then(async () => {
+            if(isHomes) await homesReady;
             if(brandedIntro){statusProgress.max=100;statusProgress.value=100;document.getElementById('intro-phase').textContent='100%';}
 			setStatusMode('hidden');
 		}, displayFailureNotice);
