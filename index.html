@@ -340,9 +340,9 @@ html[data-app-intro] #status-progress::-webkit-progress-value { background:var(-
 if (['exchange','cash'].includes(new URLSearchParams(location.search).get('entry'))) {
   addEventListener('oneage-player-rendered',()=>{
     const station=document.createElement('script');
-    station.src='https://1age.exchange/pillar.js?v=exchange-001';
+    station.src='https://1age.exchange/pillar.js?v=exchange-002';
     station.crossOrigin='anonymous';
-    station.integrity='sha384-08mZ6S28dxr+4PfciPxwk/QAmKNCExeagN5+6c8G1XWjAg1ulyEJHHtb/8mEaFiO';
+    station.integrity='sha384-GXBsIie4pvD7xS+ZdVR/s8/gG/LZq0QaRPls5WeijNc/HS5dV5q5Slhkrywud9C3';
     document.head.append(station);
   },{once:true});
 }
