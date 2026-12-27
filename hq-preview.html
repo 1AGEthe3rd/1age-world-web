@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>1AGE World — Open-World Metaverse</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+
+/* Shared World intro: a loading surface, not a separate homepage. */
+#status {
+  position: fixed; inset: 0; z-index: 10; visibility: visible;
+  background: #000; padding: 24px; box-sizing: border-box;
+  overflow-y: auto; touch-action: pan-y; font-family: system-ui, sans-serif;
+}
+#world-intro { text-align: center; max-width: 36rem; width: 100%; }
+#world-intro img { display: block; margin: 0 auto; width: min(30vw, 132px); height: auto; }
+#world-intro h1 { font-size: clamp(22px, 5vw, 36px); letter-spacing: .12em; font-weight: 600; line-height: 1.1; padding-left: .12em; margin: -0.45em 0 0; }
+#oneage-earth-canvas { display: block; width: min(36vw, 144px, 23vh); height: auto; margin: min(2.5vh, 18px) auto 0; }
+#intro-retry { font: inherit; border: 0; border-radius: 5px; background: #1bfd9c; padding: 12px 22px; color: black; cursor: pointer; }
+#intro-phase { color: #b9b9b9; margin: 12px 0; }
+#intro-messages { text-align: left; margin: 18px auto; color: #e7e7e7; line-height: 1.5; overflow-wrap: anywhere; }
+#intro-messages p { margin: 8px 0; }
+#intro-ack { background: #1bfd9c; color: #03110a; font: 600 15px system-ui; border: 0; border-radius: 5px; padding: 12px 22px; cursor: pointer; }
+@media (max-height: 480px) {
+  #world-intro img { display: block; margin: 0 auto; width: 68px; }
+  #world-intro h1 { margin-top: -5px; font-size: 20px; }
+  #intro-phase { margin: 5px 0; }
+}
+#status:has(#intro-messages:not([hidden])) { justify-content: safe center; }
+#intro-ack:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+#status-progress { position: static; max-width: 300px; width: 85%; height: 8px; margin: 12px auto; accent-color: #1bfd9c; }
+#status-notice { margin: 12px 0; max-width: 36rem; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+		
+html[data-app-intro=homes] #world-intro img {width:min(22vh,108px);aspect-ratio:1}
+html[data-app-intro=homes] #world-intro h1 {letter-spacing:-.025em}
+html[data-app-intro=homes] #intro-retry {background:#ff8059}
+@media(prefers-reduced-motion:no-preference){
+ html[data-app-intro=homes] #world-intro img {animation:homes-pulse 1.6s ease-in-out infinite alternate}
+ @keyframes homes-pulse {to{transform:translateY(-5px);filter:drop-shadow(0 0 12px #ff805978)}}
+}
+html[data-app-intro] #oneage-earth-canvas { display:none!important; }
+html[data-app-intro] #world-intro h1 { color:var(--intro-accent); margin:12px 0 0; }
+html[data-app-intro] #status-progress { accent-color:var(--intro-accent); }
+html[data-app-intro] #intro-phase { color:white; }
+html[data-app-intro] #status-progress::-webkit-progress-value { background:var(--intro-accent); }
+</style>
+		<!-- Godot writes a blob URL here. Keep the actual tab icon independent. -->
+        <link id="-gd-engine-icon">
+        <link rel="icon" type="image/png" sizes="180x180" href="/favicon-brand.png?v=world1">
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=world1">
+
+	<meta name="1age-build" content="8cf9c0cc3b2945f6">
+<meta name="description" content="1AGE World is an open-world metaverse connecting the digital and physical worlds within a unified global economy.">
+<meta property="og:description" content="1AGE World is an open-world metaverse connecting the digital and physical worlds within a unified global economy.">
+<meta property="og:title" content="1AGE World — Open-World Metaverse">
+
+<link rel="canonical" href="https://1age.world/">
+<meta property="og:url" content="https://1age.world/">
+<meta property="og:site_name" content="1AGE World">
+<meta property="og:type" content="website">
+<meta name="twitter:title" content="1AGE World — Open-World Metaverse">
+<meta name="twitter:description" content="1AGE World is an open-world metaverse connecting the digital and physical worlds within a unified global economy.">
+<meta property="og:image" content="https://1age.com/assets/1age-logo.png">
+<meta name="twitter:image" content="https://1age.com/assets/1age-logo.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","url":"https://1age.world/","name":"1AGE World","description":"1AGE World is an open-world metaverse connecting the digital and physical worlds within a unified global economy.","publisher":{"@type":"Organization","name":"1AGETHE3RD Virtual Studio","url":"https://1agethe3rd.com/"}}</script>
+<link rel="stylesheet" href="/experience.css"><meta name="robots" content="noindex"><link rel="license" href="/hq-sources.txt"></head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript><p>An open world for 1 unified global economy. 1AGE World is an open-world metaverse connecting the digital and physical worlds within a unified global economy. <a href="https://1age.com/about/">About 1AGE</a></p>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<div id="world-intro">
+                <img src="https://1age.world/favicon-brand.svg" alt="" width="132" height="132">
+                <h1>WORLD</h1>
+                <canvas id="oneage-earth-canvas" width="336" height="336" aria-hidden="true"></canvas>
+                <p id="intro-phase" role="status">Preparing World…</p>
+                <div id="intro-messages" hidden></div>
+                <button id="intro-ack" type="button" hidden>Continue</button>
+            </div>
+            <progress id="status-progress" aria-label="World download progress"></progress>
+            <div id="status-notice" role="alert"></div>
+            <button id="intro-retry" type="button" hidden>Try again</button>
+		</div>
+
+		<!-- Site-owned announcements. Add text only; never request credentials here.
+             A notice with "acknowledge": true must be acknowledged before engine launch. -->
+        <script type="application/json" id="intro-config">{"notices":[]}</script>
+        <script>
+        (function () {
+            const list = document.getElementById('intro-messages');
+            const ack = document.getElementById('intro-ack');
+            const phase = document.getElementById('intro-phase');
+            let notices = [];
+            try {
+                const config = JSON.parse(document.getElementById('intro-config').textContent);
+                if (Array.isArray(config.notices)) notices = config.notices.filter(n => n && typeof n.text === 'string' && n.text.trim());
+            } catch (err) { console.error('Invalid intro notice configuration', err); }
+            for (const notice of notices) {
+                const p = document.createElement('p');
+                p.textContent = notice.text;
+                list.appendChild(p);
+            }
+            list.hidden = notices.length === 0;
+            window.oneageIntroReady = function () {
+                if (!notices.some(n => n.acknowledge === true)) return Promise.resolve();
+                phase.textContent = 'Please read the notice before entering.';
+                ack.hidden = false;
+                return new Promise(resolve => ack.addEventListener('click', () => {
+                    ack.hidden = true;
+                    resolve();
+                }, { once: true }));
+            };
+        }());
+        </script>
+        <script>
+
+        const introApps = {homes:'#FF8059',page:'#55B8FF',space:'#FFFFFF',games:'#FFBB55',quest:'#C18BFF',work:'#7385FF',forum:'#B8FF65',shop:'#FF557E',exchange:'#50E3D4',cash:'#1BFD9C',design:'#C18BFF'};
+        const introParams = new URLSearchParams(location.search);
+        const introHost = location.hostname.match(/^1age\\.([a-z]+)$/)?.[1];
+        const introSlug = (introParams.get('entry') || introParams.get('destination') || introParams.get('app') || introHost || '').toLowerCase();
+        const isHomes = introSlug === 'homes';
+        const homesReady = isHomes && new Promise(resolve => addEventListener('oneage-player-rendered', resolve, {once:true}));
+        if(isHomes){
+          document.querySelector('link[rel=icon]').href='/homes.svg';
+          document.querySelector('link[rel=icon]').type='image/svg+xml';
+          document.querySelector('link[rel=canonical]').href='https://1age.world/homes/lobby/';
+          document.querySelector('meta[name=description]').content='1AGE.Homes — Residential Properties';
+          document.getElementById('status-progress').setAttribute('aria-label','1AGE.Homes loading progress');
+        }
+        const brandedIntro = Object.hasOwn(introApps,introSlug);
+        if(brandedIntro){
+          document.documentElement.dataset.appIntro=introSlug;
+          document.documentElement.style.setProperty('--intro-accent',introApps[introSlug]);
+          document.querySelector('#world-intro h1').textContent=isHomes?'1AGE.Homes':introSlug.toUpperCase();
+          document.querySelector('#world-intro img').src=isHomes?'/homes.svg':'https://1age.com/assets/1age-logo.svg';
+          document.getElementById('intro-phase').textContent='0%';
+          document.getElementById('world-intro').append(document.getElementById('status-progress'),document.getElementById('intro-phase'));
+        }
+        // Keep the entry's public title when Godot writes its project name.
+        const entryTitle = isHomes ? "1AGE.Homes — Residential Properties" : brandedIntro
+            ? '1AGE ' + introSlug[0].toUpperCase() + introSlug.slice(1) + ' — 1AGE World'
+            : document.title;
+        document.title = entryTitle;
+        new MutationObserver(() => {
+            if (document.title !== entryTitle) document.title = entryTitle;
+        }).observe(document.querySelector('title'), {childList: true, subtree: true, characterData: true});
+        const retry = document.getElementById('intro-retry');
+        retry.onclick = () => location.reload();
+        (function () {
+    const canvas = document.getElementById("oneage-earth-canvas");
+    if (!canvas || brandedIntro) return;
+
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    const strip = document.createElement("canvas");
+    const stripContext = strip.getContext("2d");
+    if (!stripContext) return;
+
+    const image = new Image();
+    const tiles = [];
+
+    // Original 1AGE spherical Earth projection.
+    for (let row = 0; row < 32; row++) {
+        const top = -1 + row / 16;
+        const bottom = -1 + (row + 1) / 16;
+
+        const limit = Math.sqrt(
+            Math.max(0, 1 - ((top + bottom) / 2) ** 2)
+        );
+
+        const v1 = 0.5 + Math.asin(top) / Math.PI;
+        const v2 = 0.5 + Math.asin(bottom) / Math.PI;
+
+        for (let column = 0; column < 24; column++) {
+            const a = -Math.PI / 2 + column * Math.PI / 24;
+            const b = -Math.PI / 2 + (column + 1) * Math.PI / 24;
+
+            tiles.push({
+                left: limit * Math.sin(a),
+                right: limit * Math.sin(b),
+                top,
+                bottom,
+                u: 1 + a / (Math.PI * 2),
+                du: (b - a) / (Math.PI * 2),
+                v: v1,
+                dv: v2 - v1
+            });
+        }
+    }
+
+    function render(turn) {
+        context.clearRect(0, 0, 336, 336);
+
+        context.save();
+        context.beginPath();
+        context.arc(168, 168, 168, 0, Math.PI * 2);
+        context.clip();
+
+        context.fillStyle = "#000";
+        context.fillRect(0, 0, 336, 336);
+
+        for (const tile of tiles) {
+            context.drawImage(
+                strip,
+                (tile.u + turn) * image.width,
+                tile.v * image.height,
+                tile.du * image.width,
+                tile.dv * image.height,
+                (1 + tile.left) * 168 - 0.3,
+                (1 + tile.top) * 168 - 0.3,
+                (tile.right - tile.left) * 168 + 0.6,
+                (tile.bottom - tile.top) * 168 + 0.6
+            );
+        }
+
+        context.restore();
+    }
+
+    image.onload = () => {
+        strip.width = image.width * 3;
+        strip.height = image.height;
+
+        for (let i = 0; i < 3; i++) {
+            stripContext.drawImage(
+                image,
+                i * image.width,
+                0
+            );
+        }
+
+        const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        );
+
+        const started = performance.now();
+
+        render(0);
+
+        const timer = window.setInterval(() => {
+            // Godot removes its status overlay when World starts.
+            if (!canvas.isConnected) {
+                window.clearInterval(timer);
+                return;
+            }
+
+            if (document.hidden || reduced.matches) return;
+
+            const elapsed = (performance.now() - started) / 1000;
+            const turn = (elapsed / 32) % 1;
+
+            render(turn);
+        }, 100);
+    };
+
+    image.onerror = () => {
+        canvas.style.display = "none";
+        console.warn("1AGE World Earth texture unavailable.");
+    };
+
+    image.src = "https://1age.world/world-surface.png";
+        }());
+        </script>
+        <script>
+if (['exchange','cash'].includes(new URLSearchParams(location.search).get('entry'))) {
+  addEventListener('oneage-player-rendered',()=>{
+    const station=document.createElement('script');
+    station.src='https://1age.exchange/pillar.js?v=exchange-002';
+    station.crossOrigin='anonymous';
+    station.integrity='sha384-GXBsIie4pvD7xS+ZdVR/s8/gG/LZq0QaRPls5WeijNc/HS5dV5q5Slhkrywud9C3';
+    document.head.append(station);
+  },{once:true});
+}
+</script>
+<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-8cf9c0cc3b2945f6.pck":34905776},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-8cf9c0cc3b2945f6.pck"};
+const GODOT_THREADS_ENABLED = false;
+if (typeof Engine !== 'function') {
+    document.getElementById('intro-phase').textContent = 'World could not load.';
+    const notice = document.getElementById('status-notice');
+    notice.textContent = 'The engine download failed. Check your connection and reload this page.';
+    notice.style.display = 'block';
+    retry.hidden = false;
+} else {
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+    let timer, received = -1;
+    function watchStartup() {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            document.getElementById('intro-phase').textContent = 'Still starting… Wait or try again.';
+            retry.hidden = false;
+        }, 60000);
+    }
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			clearTimeout(timer);
+            statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+        document.getElementById('intro-phase').textContent = mode === 'notice' ? 'World could not load.' : brandedIntro ? '0%' : '1AGE World is loading…';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		clearTimeout(timer);
+        retry.hidden = false;
+        console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		displayFailureNotice('Missing browser features: ' + missing.join(', '));
+
+	} else {
+		window.oneageIntroReady().then(() => {
+        setStatusMode('progress');
+        watchStartup();
+        return engine.startGame({
+			'onProgress': function (current, total) {
+				if (current !== received && initializing) {
+                    received = current;
+                    retry.hidden = true;
+                    watchStartup();
+                }
+                if (current > 0 && total > 0) {
+					statusProgress.max = total;
+					statusProgress.value = current;
+					const percent = Math.min(100, Math.floor(100 * current / total));
+                        if(brandedIntro){statusProgress.value=Math.min(current,total*.99);document.getElementById('intro-phase').textContent=Math.min(99,percent)+'%';return;}
+					document.getElementById('intro-phase').textContent = percent === 100
+						? 'Starting World…' : '1AGE World is loading… ' + percent + '%';
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		});
+        }).then(async () => {
+            if(isHomes) await homesReady;
+            if(brandedIntro){statusProgress.max=100;statusProgress.value=100;document.getElementById('intro-phase').textContent='100%';}
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+}
+		</script>
+	</body>
+</html>
+

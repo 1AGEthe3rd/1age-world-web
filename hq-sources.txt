@@ -1,0 +1,8 @@
+1AGE World geographic preview
+Road centerlines derived from U.S. Census Bureau TIGER/Line 2025.
+Elevation resampled from USGS 3DEP bare earth.
+Portland footprints derived from PortlandMaps COP OpenData Property layer 48.
+District of Columbia OCTO, Building Footprints, clipped, simplified, projected and extruded.
+https://www.arcgis.com/home/item.html?id=a657b34942564aa8b06f293cb0934cbd
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Illustrative geometry. Street widths and some heights are estimates.
